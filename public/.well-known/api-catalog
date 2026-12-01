@@ -1,0 +1,9 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://cloud.pyo.dev/api/v1",
+      "service-desc": [{ "href": "https://pyo.dev/openapi.json", "type": "application/json" }],
+      "service-doc": [{ "href": "https://pyo.dev/docs/api", "type": "text/html" }]
+    }
+  ]
+}

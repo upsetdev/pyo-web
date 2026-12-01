@@ -50,6 +50,11 @@ the build, so nothing is deployed. So does a script, `v/`, `_headers` or
 `_redirects` in `public/`. The build needs GitHub and Sigstore's TUF
 repository to be reachable.
 
+The same `_headers` carries two rules of the site's own, for AI agents and
+other programs: the home page's `Link` header, which names the API's
+catalog, its OpenAPI description, its docs and `llms.txt`, and the type of
+`/.well-known/api-catalog` (`public/.well-known/api-catalog`).
+
 Releases up to 0.4.2 list no sums in their `release.json`. Theirs are in
 `scripts/release-scripts/legacy.json`, which `snapshot.ts` there wrote once
 after checking each script against the source at the commit the signed

@@ -44,9 +44,15 @@ const MAX_RULES = 100;
  * served get that: a version pyo.dev doesn't have yet isn't cached as
  * missing. Past the rule limit, the oldest releases are revalidated like the
  * latest.
+ *
+ * Two rules are the site's own, for AI agents and other programs. The home
+ * page's Link header says where the API's catalog, its OpenAPI description,
+ * its docs and llms.txt are (RFC 8288, RFC 9727). The catalog
+ * (public/.well-known/api-catalog) has no extension, so its rule names its
+ * type. Its path is exact and ends in no .sh, so no script gets it.
  */
 export function headers(versions: string[]) {
-  const newest = [...versions].sort(compareVersions).reverse().slice(0, MAX_RULES - 2);
+  const newest = [...versions].sort(compareVersions).reverse().slice(0, MAX_RULES - 4);
   return [
     "",
     "# Pyo's install scripts, from its signed releases (scripts/release-scripts).",
@@ -54,6 +60,10 @@ export function headers(versions: string[]) {
     "  X-Content-Type-Options: nosniff",
     "/*.sh",
     "  Content-Type: text/plain; charset=utf-8",
+    "/",
+    '  Link: </.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"; type="application/json", </docs/api>; rel="service-doc", </llms.txt>; rel="describedby"; type="text/plain"',
+    "/.well-known/api-catalog",
+    "  Content-Type: application/linkset+json",
     ...newest.flatMap((v) => [`/v/${v}/*`, "  Cache-Control: public, max-age=31536000, immutable"]),
     "",
   ].join("\n");
