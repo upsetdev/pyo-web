@@ -106,15 +106,41 @@ ${paths.map((p) => `  <url>\n    <loc>${SITE}${p}</loc>\n  </url>`).join("\n")}
 `,
 );
 
+// One line per page: its title and its description's first paragraph.
+const line = (d: (typeof docs)[number]) => {
+  const about = String(d.description ?? "").split(/\n\s*\n/)[0].replace(/\s+/g, " ").trim();
+  const title = String(d.title).replace(/\s+/g, " ").trim();
+  return `- [${title}](${SITE}/md/${d.slug || "index"}.md)${about ? `: ${about}` : ""}`;
+};
+const reference = (d: (typeof docs)[number]) => d.slug.startsWith("api/reference/");
+const agents = docs.find((d) => d.slug === "ai-agents");
+
 writeFileSync(
   join(root, "public/llms.txt"),
   `# Pyo
 
 > The open-source, self-hosted PaaS alternative to Vercel, Netlify, Railway, Render and Fly.io.
 
+Pyo runs on a person's own servers, or hosted as Pyo Cloud (https://cloud.pyo.dev). Every Pyo has its own address. The \`pyo\` CLI deploys a folder to it.
+
+## Deploy an app
+
+1. Run \`pyo whoami\`. If it prints no account, ask the person for their Pyo's address. Don't guess one.
+2. Install the CLI: \`curl -fsSL ${SITE}/cli.sh | sh\`
+3. Sign in: \`pyo login --url https://your-pyo\`. It prints a code and a link, and the person approves in a browser. With an API key, set \`PYO_URL\` and \`PYO_API_KEY\` instead.
+4. In the app's folder, run \`pyo deploy\`. It makes a service from the folder, builds it and follows the deployment to the end.
+5. Check it with \`pyo status\`, \`pyo logs\` and \`pyo logs --build\`.
+
+Don't run ${SITE}/install.sh to deploy an app. It installs Pyo itself on a server.
+${agents ? `\n- [${agents.title}](${SITE}/md/ai-agents.md): the same steps in full, what to do when a command stops, and what to ask the person first\n` : ""}
 ## Docs
 
-${docs.map((d) => `- [${d.title}](${SITE}/md/${d.slug || "index"}.md): ${d.description}`).join("\n")}
+${docs.filter((d) => !reference(d)).map(line).join("\n")}
+
+## API reference
+
+- [OpenAPI spec](${SITE}/openapi.json): every endpoint with its request and response schemas
+${docs.filter(reference).map(line).join("\n")}
 
 ## Templates
 
