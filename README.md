@@ -67,6 +67,15 @@ commit.
 
 Cloudflare's Workers Builds builds and deploys the site on every push to
 `main`, with `bun run build` and the assets in `dist/client` (`wrangler.jsonc`).
+
+The site is files, with one Worker (`worker/`) in front of three paths:
+`/`, `/docs` and `/docs/*` (`run_worker_first` in `wrangler.jsonc`). A
+request there with `Accept: text/markdown` gets the page's Markdown, which
+the build writes anyway: `llms.txt` for the home page and `/md/<page>.md`
+for a docs page. Every other request there gets the page's file. The
+Worker doesn't run for any other path, so never for an install script, and
+`worker/markdown.test.ts` fails when that list changes. Requests to those
+three paths count as Worker requests on the Cloudflare account.
 A push to pyo-docs' `main`, a template change on pyo-templates' `main`, or a
 Pyo release starts a build too, through a Workers Builds deploy hook saved in
 each of those repos as the secret `PYO_WEB_DEPLOY_HOOK`.

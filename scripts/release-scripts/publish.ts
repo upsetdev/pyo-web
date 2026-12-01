@@ -23,6 +23,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TrustedRoot } from "@sigstore/protobuf-specs";
 import { getTrustedRoot } from "@sigstore/tuf";
+import { HOME_LINK } from "../../worker/markdown";
 import { type Checked, checkRelease, compareVersions, type Fetch, type Legacy, REPO, sha256 } from "./verify";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -61,7 +62,7 @@ export function headers(versions: string[]) {
     "/*.sh",
     "  Content-Type: text/plain; charset=utf-8",
     "/",
-    '  Link: </.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"; type="application/json", </docs/api>; rel="service-doc", </llms.txt>; rel="describedby"; type="text/plain"',
+    `  Link: ${HOME_LINK}`,
     "/.well-known/api-catalog",
     "  Content-Type: application/linkset+json",
     ...newest.flatMap((v) => [`/v/${v}/*`, "  Cache-Control: public, max-age=31536000, immutable"]),

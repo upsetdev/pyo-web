@@ -16,5 +16,5 @@
     "baseUrl": ".",
     "paths": { "~/*": ["./src/*"] }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "worker/index.ts", "worker/markdown.ts", "vite.config.ts"]
 }
