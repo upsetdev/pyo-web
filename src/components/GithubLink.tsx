@@ -3,10 +3,13 @@ import { site } from "~/config/site";
 import { GithubIcon } from "./GithubIcon";
 
 // The repo's star count, fetched in the browser once the page is up and kept
-// in localStorage for an hour. If GitHub can't be reached, only the icon shows.
+// in localStorage for an hour. It shows from ten thousand stars on. Below
+// that, or if GitHub can't be reached, only the icon shows.
 
 const KEY = "pyo:gh-stars";
 const MAX_AGE = 60 * 60 * 1000;
+/** The count stays hidden below this many stars. */
+const SHOW_FROM = 10_000;
 const API = `https://api.github.com/repos/${new URL(site.github).pathname.slice(1)}`;
 
 type Saved = { stars: number; at: number };
@@ -66,7 +69,7 @@ function useGithubStars() {
   return stars;
 }
 
-/** 1,234 below ten thousand, then 12.3k. */
+/** 12.3k, then 123k from a hundred thousand. */
 export function formatStars(n: number) {
   if (n < 10_000) return n.toLocaleString("en-US");
   const k = n < 100_000 ? (n / 1000).toFixed(1).replace(/\.0$/, "") : Math.round(n / 1000);
@@ -82,7 +85,7 @@ export function GithubLink({ cramped = false }: {
   cramped?: boolean;
 }) {
   const stars = useGithubStars();
-  const shown = stars !== null;
+  const shown = stars !== null && stars >= SHOW_FROM;
   const label = shown ? formatStars(stars) : "";
   return (
     <a

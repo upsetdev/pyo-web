@@ -63,7 +63,7 @@ const { templates } = data;
 /** Cycled through the feature icons, each readable in both themes. */
 const ICON_COLORS = [
   "text-primary",
-  "text-[var(--docs-accent)]",
+  "text-[var(--icon-pink)]",
   "text-[var(--series-3)]",
   "text-[var(--icon-yellow)]",
   "text-success",
@@ -72,8 +72,20 @@ const ICON_COLORS = [
 export const iconColor = (index: number) =>
   ICON_COLORS[index % ICON_COLORS.length];
 
+/**
+ * An icon in its tile, as in the dashboard's rows: a fill, no edge. `color`
+ * for a feature's icon (iconColor), else the muted text colour.
+ */
+export function IconTile({ icon: ItemIcon, color = "text-muted-foreground" }: { icon: Icon; color?: string }) {
+  return (
+    <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent ${color}`}>
+      <ItemIcon size={16} />
+    </span>
+  );
+}
+
 /** An icon, a title, a line, and the site page that tells more, if any. */
-type Feature = [Icon, string, string, "/sandbox"?];
+type Feature = [Icon, string, string, ("/sandbox" | "/db")?];
 export type Group = {
   /** Its anchor on the page. */
   id: string;
@@ -97,7 +109,7 @@ export const GROUPS: Group[] = [
       [ArrowCounterClockwiseIcon, "One-click rollback", "Go back to any earlier version. A failed deploy rolls back on its own."],
       [GitPullRequestIcon, "Preview environments", "A live preview of every pull request, linked in a bot comment."],
       [LightningIcon, "Zero-downtime deploys", "Set 2 replicas to avoid downtime during deploys."],
-      [ArrowSquareInIcon, "Import from Coolify or Dokploy", "Bring over projects, services and databases, with their variables and domains."],
+      [ArrowSquareInIcon, "Import from another platform", "Bring over projects, services and databases, with their variables and domains."],
       [TimerIcon, "Cron jobs", "Run tasks on a schedule, with run history and alerts when one fails."],
       [HammerIcon, "Build machines", "Build on your own infrastructure or on a dedicated build server."],
     ],
@@ -107,9 +119,9 @@ export const GROUPS: Group[] = [
     title: "Databases",
     body: "Postgres, MySQL and KV, run for you on your own infrastructure.",
     items: [
-      [DatabaseIcon, "Postgres", "Postgres 16 to 18, with a connection pooler built in."],
-      [DatabaseIcon, "MySQL", "MySQL 8.4, starting at 1 GiB of memory."],
-      [LightningIcon, "Redis-compatible KV", "Valkey, with a REST API for serverless and edge code."],
+      [DatabaseIcon, "Postgres", "Postgres 16 to 18, with a connection pooler built in.", "/db"],
+      [DatabaseIcon, "MySQL", "MySQL 8.4, starting at 1 GiB of memory.", "/db"],
+      [LightningIcon, "Redis-compatible KV", "Valkey, with a REST API for serverless and edge code.", "/db"],
       [StackIcon, "Automatic failover", "A replica on another server takes over if the primary's server goes down."],
       [ClockCounterClockwiseIcon, "Point-in-time recovery", "Restore Postgres to any moment and MySQL to its latest backup, as a new database."],
       [ArrowsOutIcon, "Read replicas", "Extra copies of Postgres and KV that serve reads."],
@@ -214,7 +226,7 @@ export const GROUPS: Group[] = [
   },
 ];
 
-/** The framed grid the feature cards sit in. */
+/** The grid the feature cards sit in. */
 export function FeatureGrid({
   children,
   className = "sm:grid-cols-2 lg:grid-cols-3",
@@ -222,16 +234,12 @@ export function FeatureGrid({
   children: ReactNode;
   className?: string;
 }) {
-  return (
-    <div className="rounded-[20px] frame-edge bg-muted p-1.5">
-      <ul className={`grid gap-1.5 ${className}`}>{children}</ul>
-    </div>
-  );
+  return <ul className={`grid gap-3 ${className}`}>{children}</ul>;
 }
 
 /** One feature: an icon, a title and a line, linking to its page if any. */
 export function FeatureCard({
-  icon: ItemIcon,
+  icon,
   color,
   title,
   body,
@@ -239,15 +247,16 @@ export function FeatureCard({
   tag,
 }: {
   icon: Icon;
-  color: string;
+  /** Its icon's colour (iconColor). */
+  color?: string;
   title: string;
   body: string;
-  page?: "/sandbox";
+  page?: "/sandbox" | "/db";
   tag?: ReactNode;
 }) {
   const card = (
     <>
-      <ItemIcon size={18} className={color} />
+      <IconTile icon={icon} color={color} />
       <h4 className="mt-3 inline-flex flex-wrap items-center gap-1 text-[14px] font-semibold">
         {title}
         {page ? (
@@ -267,13 +276,13 @@ export function FeatureCard({
     <li>
       <Link
         to={page}
-        className="group/card block h-full rounded-[14px] card-edge card-edge-hover bg-card p-4 transition-colors hover:bg-accent/40"
+        className="group/card block h-full rounded-xl border border-frame-border bg-muted p-4 transition-colors hover:bg-accent"
       >
         {card}
       </Link>
     </li>
   ) : (
-    <li className="rounded-[14px] card-edge bg-card p-4">{card}</li>
+    <li className="rounded-xl border border-frame-border bg-muted p-4">{card}</li>
   );
 }
 
@@ -334,12 +343,9 @@ const SHOWN = [...templates.filter((t) => t.featured), ...templates.filter((t) =
 function TemplatesShowcase() {
   const more = templates.length - SHOWN.length;
   return (
-    <div
-      id="templates"
-      className="mt-16 scroll-mt-20 rounded-[24px] frame-edge bg-muted p-1.5 lg:mt-24"
-    >
-      <div className="grid gap-1.5 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
-        <div className="flex flex-col rounded-[18px] card-edge bg-card p-7 sm:p-9">
+    <div id="templates" className="mt-16 scroll-mt-20 lg:mt-24">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
+        <div className="flex flex-col rounded-xl border border-frame-border bg-muted p-7 sm:p-9">
           <h3 className="text-balance text-[26px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">
             One-click templates
           </h3>
@@ -356,13 +362,13 @@ function TemplatesShowcase() {
           </div>
         </div>
 
-        <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {SHOWN.map((t) => (
             <li key={t.id}>
               <Link
                 to="/templates/$id"
                 params={{ id: t.id }}
-                className="group/tile flex h-full flex-col gap-3 rounded-[14px] card-edge card-edge-hover bg-card p-4 transition-colors hover:bg-accent/40"
+                className="group/tile flex h-full flex-col gap-3 rounded-xl border border-frame-border bg-muted p-4 transition-colors hover:bg-accent"
               >
                 <TemplateLogo template={t} />
                 <span className="truncate text-[13.5px] font-medium">
@@ -374,7 +380,7 @@ function TemplatesShowcase() {
           <li>
             <Link
               to="/templates"
-              className="group/more flex h-full flex-col justify-between gap-3 rounded-[14px] border border-dashed border-foreground/15 p-4 transition-colors hover:border-foreground/25 hover:bg-card"
+              className="group/more flex h-full flex-col justify-between gap-3 rounded-xl border border-dashed border-input p-4 transition-colors hover:bg-accent"
             >
               <span className="text-[22px] font-semibold leading-10 tracking-tight">
                 +{more}

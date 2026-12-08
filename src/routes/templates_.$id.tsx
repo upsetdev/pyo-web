@@ -8,6 +8,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ButtonLink, RouteButton } from "~/components/Button";
 import { GithubIcon } from "~/components/GithubIcon";
 import { Install } from "~/components/Sections";
+import { PageSky } from "~/components/PageSky";
 import {
   isOfficial,
   OfficialMark,
@@ -85,9 +86,19 @@ export const Route = createFileRoute("/templates_/$id")({
   component: TemplatePage,
 });
 
+/** Two facts side by side: the first as text, the second as a small label. */
+function Pair({ first, second }: { first: string; second: string }) {
+  return (
+    <span className="inline-flex flex-wrap items-center justify-end gap-1.5">
+      {first}
+      <span className="badge">{second}</span>
+    </span>
+  );
+}
+
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-6 border-b border-border px-4 py-2.5 last:border-b-0">
+    <div className="flex items-baseline justify-between gap-6 border-b border-divider px-4 py-2.5 last:border-b-0">
       <dt className="shrink-0 text-muted-foreground">{label}</dt>
       <dd className="min-w-0 break-words text-right">{value}</dd>
     </div>
@@ -104,10 +115,8 @@ function Panel({
   return (
     <section>
       <h2 className="text-[20px] font-semibold tracking-tight">{title}</h2>
-      <div className="mt-4 rounded-[20px] frame-edge bg-muted p-1.5">
-        <div className="rounded-[14px] card-edge bg-card text-[13.5px]">
-          {children}
-        </div>
+      <div className="mt-4 rounded-xl border border-frame-border bg-muted text-[13.5px]">
+        {children}
       </div>
     </section>
   );
@@ -132,59 +141,49 @@ function TemplatePage() {
 
   return (
     <main>
-      <section className="relative overflow-hidden">
-        <div aria-hidden className="dash-pattern absolute inset-0" />
-        <div
-          aria-hidden
-          className="absolute left-1/2 top-[-300px] h-[560px] w-[1000px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,hsl(var(--primary)/0.2),transparent)]"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background to-transparent"
-        />
-        <div className="relative mx-auto max-w-6xl animate-fade-up px-5 pb-12 pt-10 sm:pt-14">
-          <nav aria-label="Breadcrumb" className="text-[13px]">
-            <ol className="flex items-center gap-1.5 text-muted-foreground">
-              <li>
-                <Link to="/templates" className="hover:text-foreground">
-                  Templates
-                </Link>
-              </li>
-              <li aria-hidden>/</li>
-              <li className="text-foreground">{t.name}</li>
-            </ol>
-          </nav>
-          <div className="mt-8 flex items-center gap-3">
-            <TemplateLogo template={t} />
-            <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] text-muted-foreground">
-              {categoryLabel(t.category)}
-              <span aria-hidden>·</span>
+      <PageSky className="max-w-6xl">
+        <nav aria-label="Breadcrumb" className="text-[13px]">
+          <ol className="flex items-center gap-1.5 text-muted-foreground">
+            <li>
+              <Link to="/templates" className="hover:text-foreground">
+                Templates
+              </Link>
+            </li>
+            <li aria-hidden>/</li>
+            <li className="text-foreground">{t.name}</li>
+          </ol>
+        </nav>
+        <div className="mt-8 flex items-center gap-3">
+          <TemplateLogo template={t} />
+          <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
+            {categoryLabel(t.category)}
+            <span className="badge">
               <TemplateAuthor template={t} link />
-              {isOfficial(t) ? <OfficialMark /> : null}
             </span>
-          </div>
-          <h1 className="mt-5 max-w-3xl text-balance text-[34px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[48px]">
-            Deploy {t.name} on your own infrastructure
-          </h1>
-          <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-muted-foreground sm:text-[18px]">
-            {t.description}
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <RouteButton to="/" hash="install">
-              Get started
-            </RouteButton>
-            {t.homepage ? (
-              <ButtonLink href={t.homepage} variant="secondary">
-                <ArrowSquareOutIcon size={15} /> {t.name} website
-              </ButtonLink>
-            ) : (
-              <ButtonLink href={site.github} variant="secondary">
-                <GithubIcon size={15} /> View Pyo on GitHub
-              </ButtonLink>
-            )}
-          </div>
+            {isOfficial(t) ? <OfficialMark /> : null}
+          </span>
         </div>
-      </section>
+        <h1 className="mt-5 max-w-3xl text-balance text-[34px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[48px]">
+          Deploy {t.name} on your own infrastructure
+        </h1>
+        <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-muted-foreground sm:text-[18px]">
+          {t.description}
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <RouteButton to="/" hash="install">
+            Deploy now
+          </RouteButton>
+          {t.homepage ? (
+            <ButtonLink href={t.homepage} variant="secondary">
+              <ArrowSquareOutIcon size={15} /> {t.name} website
+            </ButtonLink>
+          ) : (
+            <ButtonLink href={site.github} variant="secondary">
+              <GithubIcon size={15} /> View Pyo on GitHub
+            </ButtonLink>
+          )}
+        </div>
+      </PageSky>
 
       <div className="mx-auto grid max-w-6xl gap-12 px-5 pt-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
         <div className="min-w-0 space-y-12">
@@ -231,11 +230,11 @@ function TemplatePage() {
               <Row label="Replicas" value={t.replicas} />
               <Row
                 label="Requests"
-                value={`${cpu(t.resources.cpuRequest)} · ${mem(t.resources.memoryRequest)}`}
+                value={<Pair first={cpu(t.resources.cpuRequest)} second={mem(t.resources.memoryRequest)} />}
               />
               <Row
                 label="Limits"
-                value={`${cpu(t.resources.cpuLimit)} · ${mem(t.resources.memoryLimit)}`}
+                value={<Pair first={cpu(t.resources.cpuLimit)} second={mem(t.resources.memoryLimit)} />}
               />
               <Row
                 label={t.volumes.length > 1 ? "Volumes" : "Storage"}
@@ -266,7 +265,7 @@ function TemplatePage() {
                 {t.fields.map((f) => (
                   <li
                     key={f.label}
-                    className="border-b border-border px-4 py-2.5 last:border-b-0"
+                    className="border-b border-divider px-4 py-2.5 last:border-b-0"
                   >
                     <div className="flex items-baseline justify-between gap-6">
                       <span>{f.label}</span>
@@ -296,7 +295,7 @@ function TemplatePage() {
             <ol className="mt-4 space-y-4">
               {steps.map(([title, body], i) => (
                 <li key={title} className="flex gap-3.5">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-secondary text-[11.5px] font-semibold text-muted-foreground">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-accent text-[11.5px] font-medium text-muted-foreground">
                     {i + 1}
                   </span>
                   <div>
@@ -369,13 +368,13 @@ function TemplatePage() {
             />
           </Link>
         </div>
-        <ul className="mt-4 grid gap-1.5 rounded-[20px] frame-edge bg-muted p-1.5 sm:grid-cols-3">
+        <ul className="mt-4 grid gap-3 sm:grid-cols-3">
           {related.map((o) => (
             <li key={o.id}>
               <Link
                 to="/templates/$id"
                 params={{ id: o.id }}
-                className="flex h-full items-center gap-3 rounded-[14px] card-edge card-edge-hover bg-card p-4 transition-colors hover:bg-card/80"
+                className="flex h-full items-center gap-3 rounded-xl border border-frame-border bg-muted p-4 transition-colors hover:bg-accent"
               >
                 <TemplateLogo template={o} />
                 <span className="min-w-0">
@@ -383,9 +382,11 @@ function TemplatePage() {
                     <span className="truncate">{o.name}</span>
                     {isOfficial(o) ? <OfficialMark /> : null}
                   </span>
-                  <span className="block truncate text-[12px] text-muted-foreground">
-                    {categoryLabel(o.category)} ·{" "}
-                    <TemplateAuthor template={o} />
+                  <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted-foreground">
+                    <span className="truncate">{categoryLabel(o.category)}</span>
+                    <span className="badge">
+                      <TemplateAuthor template={o} />
+                    </span>
                   </span>
                 </span>
               </Link>

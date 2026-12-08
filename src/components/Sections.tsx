@@ -1,3 +1,4 @@
+import { ThemeSwitch } from "./ThemeToggle";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import {
@@ -9,12 +10,14 @@ import {
 } from "@phosphor-icons/react";
 import { site } from "~/config/site";
 import { COMPETITORS } from "~/data/versus";
-import { iconColor } from "./Features";
-import { ButtonLink } from "./Button";
+import { IconTile, iconColor } from "./Features";
 import { CopyCommand } from "./CopyCommand";
 import { GithubIcon } from "./GithubIcon";
 import { XLogoIcon } from "./XLogoIcon";
 import { Logo } from "./Logo";
+import { AgentPill } from "./AgentPill";
+import { InstallDrawing } from "./PageDiagrams";
+import { FooterMark } from "./FooterMark";
 
 const PRODUCTION: [Icon, string, string][] = [
   [
@@ -51,13 +54,10 @@ export function Production() {
             The safeguards production needs, on servers you own.
           </p>
         </div>
-        <ul className="list-rows overflow-hidden rounded-2xl card-edge bg-card">
+        <ul className="list-rows overflow-hidden rounded-xl border border-frame-border bg-muted">
           {PRODUCTION.map(([ItemIcon, title, body], i) => (
-            <li key={title} className="flex gap-4 p-5 transition-colors hover:bg-accent/40">
-              <ItemIcon
-                size={20}
-                className={`mt-0.5 shrink-0 ${iconColor(i)}`}
-              />
+            <li key={title} className="flex gap-4 p-5">
+              <IconTile icon={ItemIcon} color={iconColor(i)} />
               <div>
                 <h3 className="text-[15px] font-semibold">{title}</h3>
                 <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">
@@ -72,16 +72,15 @@ export function Production() {
   );
 }
 
+/** The call to install, in a panel of the site's blue. */
 export function Install() {
   return (
-    <section id="install" className="scroll-mt-14 px-5 pt-24 sm:pt-32">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[24px] card-edge bg-card px-6 py-16 text-center sm:py-20">
-        <div aria-hidden className="dash-pattern absolute inset-0" />
-        <div
-          aria-hidden
-          className="absolute left-1/2 top-[-220px] h-[460px] w-[820px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,hsl(var(--primary)/0.18),transparent)]"
-        />
-        <div className="relative mx-auto flex max-w-2xl flex-col items-center">
+    <section id="install" className="scroll-mt-14 px-5 pt-28 sm:pt-40">
+      {/* Corners in step with the page's round bottom, just under it (routes/__root.tsx). */}
+      <div className="on-blue relative isolate mx-auto max-w-6xl overflow-hidden rounded-[24px] px-6 py-16 text-center sm:rounded-[40px] sm:py-20">
+        <div aria-hidden className="sky-panel absolute inset-0 -z-10" />
+        <div className="mx-auto flex max-w-2xl flex-col items-center">
+          <InstallDrawing />
           <h2 className="max-w-md text-balance text-[30px] font-semibold leading-tight tracking-[-0.02em] sm:text-[40px]">
             Get Pyo running on your server
           </h2>
@@ -92,13 +91,10 @@ export function Install() {
           <div className="mt-8 w-full max-w-md">
             <CopyCommand command={site.setupCommand} />
           </div>
-          <ButtonLink
-            href={site.github}
-            variant="secondary"
-            className="mt-8"
-          >
-            <GithubIcon size={15} /> View on GitHub
-          </ButtonLink>
+          {/* Or let a coding agent do it. */}
+          <div className="mt-5">
+            <AgentPill />
+          </div>
         </div>
       </div>
     </section>
@@ -127,27 +123,29 @@ function FooterColumn({
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-border/60 text-muted-foreground">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-8 gap-y-12 px-5 py-16 sm:grid-cols-3 lg:grid-cols-[1.6fr_repeat(3,1fr)]">
-        <div className="col-span-2 sm:col-span-3 lg:col-span-1">
+    // On the page's own colour, as the hero is: a line above it, plain type,
+    // and the name at the end drawn the way the hero's picture is.
+    <footer className="relative overflow-hidden border-t border-border text-muted-foreground">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-8 gap-y-12 px-5 pb-14 pt-14 sm:grid-cols-4 sm:pt-16 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
+        <div className="col-span-2 sm:col-span-4 lg:col-span-1">
           <Link to="/" aria-label={`${site.name} home`} className="inline-flex">
             <Logo />
           </Link>
           <p className="mt-4 max-w-xs text-[13px] leading-relaxed">
             {site.description}
           </p>
-          <div className="mt-5 flex items-center gap-2">
+          <div className="-ml-2 mt-4 flex items-center gap-1">
             <a
               href={site.github}
               aria-label="Pyo on GitHub"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border/60 text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex h-8 w-8 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
             >
               <GithubIcon size={15} />
             </a>
             <a
               href={site.x}
               aria-label="Pyo on X"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border/60 text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex h-8 w-8 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
             >
               <XLogoIcon size={14} />
             </a>
@@ -165,9 +163,19 @@ export function Footer() {
             </Link>
           </li>
           <li>
+            <Link to="/db" className={FOOTER_LINK}>
+              Databases
+            </Link>
+          </li>
+          <li>
             <Link to="/sandbox" className={FOOTER_LINK}>
               Sandbox
             </Link>
+          </li>
+          <li>
+            <a href={site.demoUrl} className={FOOTER_LINK}>
+              Live demo
+            </a>
           </li>
           <li>
             <Link to="/architecture" className={FOOTER_LINK}>
@@ -189,16 +197,6 @@ export function Footer() {
           <li>
             <a href="/docs" className={FOOTER_LINK}>
               Docs
-            </a>
-          </li>
-          <li>
-            <a href={site.github} className={FOOTER_LINK}>
-              GitHub
-            </a>
-          </li>
-          <li>
-            <a href={site.x} className={FOOTER_LINK}>
-              X
             </a>
           </li>
           <li>
@@ -225,28 +223,32 @@ export function Footer() {
             </li>
           ))}
         </FooterColumn>
+        <FooterColumn title="Company">
+          {(
+            [
+              ["About", "/about"],
+              ["Terms", "/terms"],
+              ["Privacy", "/privacy"],
+              ["DPA", "/dpa"],
+            ] as const
+          ).map(([label, to]) => (
+            <li key={to}>
+              <Link to={to} className={FOOTER_LINK}>
+                {label}
+              </Link>
+            </li>
+          ))}
+        </FooterColumn>
       </div>
-      <div className="border-t border-border/60">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-6 text-[12px]">
-          <p>
-            © {new Date().getFullYear()} {site.name}.
-          </p>
-          <ul className="flex flex-wrap gap-x-5 gap-y-1">
-            {(
-              [
-                ["Terms", "/terms"],
-                ["Privacy", "/privacy"],
-                ["DPA", "/dpa"],
-              ] as const
-            ).map(([label, to]) => (
-              <li key={to}>
-                <Link to={to} className={FOOTER_LINK}>
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-6 text-[12px]">
+        <p>
+          © {new Date().getFullYear()} {site.name}.
+        </p>
+        <ThemeSwitch />
+      </div>
+      {/* The name, at the page's very end. */}
+      <div className="mx-auto max-w-6xl px-5 pt-6">
+        <FooterMark name={site.name.toLowerCase()} />
       </div>
     </footer>
   );

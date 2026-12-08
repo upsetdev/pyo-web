@@ -13,8 +13,43 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { site } from "~/config/site";
 
+/** A small secondary button, as the dashboard's. */
 const BUTTON =
-  "inline-flex h-8 items-center gap-2 rounded-lg border border-[hsl(var(--docs-control-border))] bg-card px-3 text-[13px] font-medium text-foreground/90 transition-colors hover:bg-[hsl(var(--docs-card-hover))] hover:text-foreground disabled:opacity-60";
+  "inline-flex h-8 items-center gap-1.5 rounded-full border border-input bg-card px-3.5 text-[12px] font-medium text-foreground transition-colors hover:border-input-hover hover:bg-accent disabled:opacity-60";
+
+/**
+ * Text onto the clipboard, given as a promise so the page can still be
+ * fetching it.
+ *
+ * Safari only lets a page write to the clipboard during the tap itself, so a
+ * write that waits for the fetch first is refused there. Handing the
+ * clipboard the promise keeps the write inside the tap. Browsers that don't
+ * take a promise get the text once it's there, and a page that isn't on
+ * HTTPS, where there is no clipboard API, copies through a hidden field.
+ */
+async function copyText(text: Promise<string>) {
+  if (navigator.clipboard?.write && typeof ClipboardItem !== "undefined") {
+    try {
+      const blob = text.then((t) => new Blob([t], { type: "text/plain" }));
+      await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+      return;
+    } catch (e) {
+      // Not allowed is final. Anything else: this browser wants the text itself.
+      if (e instanceof DOMException && e.name === "NotAllowedError") throw e;
+    }
+  }
+  const value = await text;
+  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(value);
+  const field = document.createElement("textarea");
+  field.value = value;
+  field.setAttribute("readonly", "");
+  field.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  document.body.append(field);
+  field.select();
+  const ok = document.execCommand("copy");
+  field.remove();
+  if (!ok) throw new Error("copy refused");
+}
 
 /** The page as Markdown, on the clipboard. */
 function CopyMarkdown({ markdownUrl }: { markdownUrl: string }) {
@@ -24,9 +59,12 @@ function CopyMarkdown({ markdownUrl }: { markdownUrl: string }) {
   const copy = async () => {
     setState("copying");
     try {
-      const res = await fetch(markdownUrl);
-      if (!res.ok) throw new Error(String(res.status));
-      await navigator.clipboard.writeText(await res.text());
+      await copyText(
+        fetch(markdownUrl).then((res) => {
+          if (!res.ok) throw new Error(String(res.status));
+          return res.text();
+        }),
+      );
       setState("copied");
     } catch {
       setState("failed");
@@ -115,7 +153,7 @@ function OpenMenu({
         <div
           role="menu"
           // On phones it hangs from the whole row, so it stays on the screen.
-          className="absolute left-0 top-[calc(100%-1.25rem)] z-30 mt-1.5 w-60 animate-dropdown-in sm:top-full rounded-xl border border-border bg-popover p-1 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.45)]"
+          className="absolute left-0 top-[calc(100%-1.25rem)] z-30 mt-1.5 w-60 animate-dropdown-in sm:top-full rounded-xl border border-card-border bg-canvas p-1 shadow-pop"
         >
           {items.map(([label, href, ItemIcon]) => (
             <a
@@ -125,7 +163,7 @@ function OpenMenu({
               target="_blank"
               rel="noreferrer noopener"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-foreground/90 no-underline transition-colors hover:bg-accent hover:text-foreground"
+              className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-foreground no-underline transition-colors hover:bg-accent"
             >
               <ItemIcon size={15} className="shrink-0 text-muted-foreground" />
               <span className="flex-1">{label}</span>
@@ -146,7 +184,7 @@ export function PageActions(props: {
   sourceUrl: string;
 }) {
   return (
-    <div className="relative mb-2 flex flex-wrap items-center gap-2 border-b border-border pb-6">
+    <div className="relative mb-2 flex flex-wrap items-center gap-2 border-b border-divider pb-6">
       <CopyMarkdown markdownUrl={props.markdownUrl} />
       <OpenMenu {...props} />
     </div>

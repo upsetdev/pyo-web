@@ -53,7 +53,10 @@ function Layout() {
   return (
     <>
       <Header />
-      <Outlet />
+      {/* Room under the last section, before the footer's line. */}
+      <div className="relative z-10 bg-background pb-20 sm:pb-28">
+        <Outlet />
+      </div>
       <Footer />
     </>
   );

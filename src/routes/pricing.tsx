@@ -16,7 +16,9 @@ import { Logo } from "~/components/Logo";
 import type { Row } from "~/data/versus";
 import { createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { ButtonLink } from "~/components/Button";
+import { ButtonLink, RouteButton } from "~/components/Button";
+import { PageSky } from "~/components/PageSky";
+import { Install } from "~/components/Sections";
 import { CloudButton } from "~/components/CloudButton";
 import { CopyCommand } from "~/components/CopyCommand";
 import { site } from "~/config/site";
@@ -177,9 +179,7 @@ const FAQ: [string, ReactNode][] = [
 
 function Soon() {
   return (
-    <span className="inline-flex h-5 items-center rounded-full border border-border px-2 align-middle text-[11px] font-medium text-muted-foreground">
-      Coming soon
-    </span>
+    <span className="badge align-middle">Coming soon</span>
   );
 }
 
@@ -217,7 +217,7 @@ function Plan({
   footer?: ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col rounded-[14px] card-edge bg-card p-6 sm:p-8">
+    <div className="flex min-w-0 flex-col rounded-xl border border-frame-border bg-muted p-6 sm:p-8">
       <h2 className="text-[15px] font-semibold">{name}</h2>
       <p className="mt-4 flex items-baseline gap-1.5">
         <span className="text-[40px] font-semibold leading-none tracking-[-0.02em]">
@@ -257,18 +257,26 @@ function Plan({
 function PricingPage() {
   return (
     <main>
-      <section className="mx-auto max-w-5xl animate-fade-up px-5 pb-10 pt-16 sm:pt-24">
-        <h1 className="text-balance text-[36px] font-semibold leading-[1.1] tracking-tight text-foreground sm:text-[44px]">
+      <PageSky>
+        <h1 className="text-balance text-[36px] font-semibold leading-[1.1] tracking-tight sm:text-[44px]">
           Pricing
         </h1>
         <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-muted-foreground">
           Run Pyo yourself for free, or let us run it with Pyo Cloud. Your
           services run on your servers either way.
         </p>
-      </section>
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <RouteButton to="/pricing" hash="install">
+            Deploy now
+          </RouteButton>
+          <ButtonLink href={site.demoUrl} variant="secondary">
+            Live demo
+          </ButtonLink>
+        </div>
+      </PageSky>
 
       <section className="mx-auto max-w-5xl px-5">
-        <div className="grid gap-1.5 rounded-[20px] frame-edge bg-muted p-1.5 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2">
           <Plan
             name="Self-hosted"
             price="Free"
@@ -283,7 +291,7 @@ function PricingPage() {
               </ButtonLink>
             }
             features={SELF_HOSTED}
-            footer={<CopyCommand command={site.setupCommand} />}
+            footer={<CopyCommand command={site.setupCommand} inset />}
           />
           <Plan
             name="Pyo Cloud"
@@ -358,7 +366,7 @@ function PricingPage() {
         <h2 className="text-[24px] font-semibold tracking-[-0.02em] sm:text-[28px]">
           Questions about Pyo Cloud
         </h2>
-        <dl className="mt-8 list-rows overflow-hidden rounded-[14px] card-edge bg-card [--row-inset:1.5rem]">
+        <dl className="mt-8 list-rows overflow-hidden rounded-xl border border-frame-border bg-muted">
           {FAQ.map(([q, a]) => (
             <div key={q} className="px-6 py-5">
               <dt className="text-[15px] font-semibold">{q}</dt>
@@ -369,6 +377,8 @@ function PricingPage() {
           ))}
         </dl>
       </section>
+
+      <Install />
     </main>
   );
 }

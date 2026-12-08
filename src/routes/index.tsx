@@ -28,10 +28,8 @@ export const Route = createFileRoute("/")({
       title: site.title,
       description: site.description,
       card: {
-        title: "Deploy your services easily on your own infrastructure",
-        // The card fits three lines, so it shows the second half of the line.
-        description:
-          "Deploy apps, run services, and create isolated sandboxes, from one machine to a whole cluster.",
+        title: "Agentic infra on hardware you control",
+        description: "Stop paying premiums for cloud platforms.",
       },
     }),
     scripts: [

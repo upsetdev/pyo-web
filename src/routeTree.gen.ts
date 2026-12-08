@@ -10,7 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as ArchitectureRouteImport } from './routes/architecture'
+import { Route as DbRouteImport } from './routes/db'
 import { Route as DeployRouteImport } from './routes/deploy'
 import { Route as DocsSearchDotjsonRouteImport } from './routes/docs-search[.]json'
 import { Route as DpaRouteImport } from './routes/dpa'
@@ -29,9 +31,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArchitectureRoute = ArchitectureRouteImport.update({
   id: '/architecture',
   path: '/architecture',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DbRoute = DbRouteImport.update({
+  id: '/db',
+  path: '/db',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DeployRoute = DeployRouteImport.update({
@@ -97,7 +109,9 @@ const VsCompetitorRoute = VsCompetitorRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/architecture': typeof ArchitectureRoute
+  '/db': typeof DbRoute
   '/deploy': typeof DeployRoute
   '/docs-search.json': typeof DocsSearchDotjsonRoute
   '/dpa': typeof DpaRoute
@@ -113,7 +127,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/architecture': typeof ArchitectureRoute
+  '/db': typeof DbRoute
   '/deploy': typeof DeployRoute
   '/docs-search.json': typeof DocsSearchDotjsonRoute
   '/dpa': typeof DpaRoute
@@ -130,7 +146,9 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/architecture': typeof ArchitectureRoute
+  '/db': typeof DbRoute
   '/deploy': typeof DeployRoute
   '/docs-search.json': typeof DocsSearchDotjsonRoute
   '/dpa': typeof DpaRoute
@@ -148,7 +166,9 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/architecture'
+    | '/db'
     | '/deploy'
     | '/docs-search.json'
     | '/dpa'
@@ -164,7 +184,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/architecture'
+    | '/db'
     | '/deploy'
     | '/docs-search.json'
     | '/dpa'
@@ -180,7 +202,9 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/architecture'
+    | '/db'
     | '/deploy'
     | '/docs-search.json'
     | '/dpa'
@@ -197,7 +221,9 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   ArchitectureRoute: typeof ArchitectureRoute
+  DbRoute: typeof DbRoute
   DeployRoute: typeof DeployRoute
   DocsSearchDotjsonRoute: typeof DocsSearchDotjsonRoute
   DpaRoute: typeof DpaRoute
@@ -221,11 +247,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/architecture': {
       id: '/architecture'
       path: '/architecture'
       fullPath: '/architecture'
       preLoaderRoute: typeof ArchitectureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/db': {
+      id: '/db'
+      path: '/db'
+      fullPath: '/db'
+      preLoaderRoute: typeof DbRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/deploy': {
@@ -317,7 +357,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   ArchitectureRoute: ArchitectureRoute,
+  DbRoute: DbRoute,
   DeployRoute: DeployRoute,
   DocsSearchDotjsonRoute: DocsSearchDotjsonRoute,
   DpaRoute: DpaRoute,
