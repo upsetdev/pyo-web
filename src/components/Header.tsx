@@ -11,45 +11,43 @@ import {
   useRef,
   useState,
 } from "react";
-import { site } from "~/config/site";
-import { COMPETITORS } from "~/data/versus";
 import { RouteButton } from "./Button";
 import { GROUPS, iconColor } from "./Features";
 import { GithubLink } from "./GithubLink";
-import { XLogoIcon } from "./XLogoIcon";
 import { Logo } from "./Logo";
-import { ThemeToggle } from "./ThemeToggle";
 
+/** As the dashboard's sidebar links: the same grey fill on hover and on the current page. */
+const FILL = "bg-foreground/[0.09]";
 const LINK =
-  "text-[13px] text-muted-foreground transition-colors hover:text-foreground";
+  "inline-flex h-8 items-center rounded-lg px-2.5 text-[13px] text-foreground transition-colors hover:bg-foreground/[0.09] aria-[current=page]:bg-foreground/[0.09] md:max-lg:px-2";
+
+/** The same links in the phone menu, one per row. */
+const PHONE_LINK =
+  "-mx-2 block rounded-lg px-2 py-1.5 text-[14px] text-foreground transition-colors hover:bg-foreground/[0.09] aria-[current=page]:bg-foreground/[0.09]";
 
 const CLOSE_DELAY = 140;
 
-const COMPARE_GROUPS = [
-  { title: "Self-hosted", kind: "self-hosted" },
-  { title: "Cloud", kind: "cloud" },
-].map((g) => ({
-  ...g,
-  items: COMPETITORS.filter((c) => c.kind === g.kind),
-}));
+/**
+ * The header is one sheet of glass, and an open menu is part of the same
+ * sheet: the page shows through, blurred, under a tint of the page's colour.
+ */
+const GLASS = "bg-background/75 backdrop-blur-2xl backdrop-saturate-150";
 
 /** The Features menu doubles as the mobile menu. */
-type Menu = "features" | "compare";
+type Menu = "features";
 
 const MENU_ID: Record<Menu, string> = {
   features: "site-menu",
-  compare: "compare-menu",
 };
 
 const ITEM =
-  "-mx-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground";
+  "-mx-2 flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] text-foreground transition-colors hover:bg-accent";
 
 export function Header() {
   const [menu, setMenu] = useState<Menu | null>(null);
   const root = useRef<HTMLElement>(null);
   const triggers = {
     features: useRef<HTMLButtonElement>(null),
-    compare: useRef<HTMLButtonElement>(null),
   };
   const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
   /** A mouse opens a menu by hovering, so its click shouldn't close it again. */
@@ -86,7 +84,7 @@ export function Header() {
       else toggle(which);
       mouse.current = false;
     },
-    className: `inline-flex items-center gap-1 ${LINK} ${menu === which ? "text-foreground" : ""}`,
+    className: `gap-1 ${LINK} ${menu === which ? FILL : ""}`,
   });
 
   const caret = (which: Menu) => (
@@ -95,6 +93,15 @@ export function Header() {
       className={`transition-transform duration-200 ${menu === which ? "rotate-180" : ""}`}
     />
   );
+
+  // Whether the page is at its top, for the header's surface.
+  const [atTop, setAtTop] = useState(true);
+  useEffect(() => {
+    const on = () => setAtTop(window.scrollY < 8);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
 
   useEffect(() => {
     if (!menu) return;
@@ -117,24 +124,31 @@ export function Header() {
   return (
     <header
       ref={root}
-      className="sticky top-0 z-40 border-b border-shell-border bg-background/70 backdrop-blur-xl"
+      // The header keeps its height. Its sheet lies over it and grows down with a menu.
+      className="sticky top-0 z-40 h-[57px]"
     >
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5">
-        <div className="flex items-center gap-8 md:max-lg:gap-6">
-          <Link to="/" aria-label="Pyo home">
+      {/* Clear at the top of a page, so the page shows through. Glass once
+          the page scrolls under it, or a menu opens. */}
+      <div
+        className={`absolute inset-x-0 top-0 border-b transition-colors duration-200 ${
+          atTop && !menu
+            ? "border-transparent"
+            : `${menu ? "border-card-border shadow-pop" : "border-shell-border"} ${GLASS}`
+        }`}
+      >
+      {/* Three columns from the md width up: the name, the menu in the
+          middle of the bar, and GitHub at the right. */}
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 md:grid md:grid-cols-[1fr_auto_1fr]">
+          <Link to="/" aria-label="Pyo home" className="justify-self-start">
             <Logo />
           </Link>
           <nav
             aria-label="Main"
-            className="hidden items-center gap-4 md:flex lg:gap-6"
+            className="hidden items-center gap-0.5 md:flex"
           >
             <button {...triggerProps("features")}>
               Features
               {caret("features")}
-            </button>
-            <button {...triggerProps("compare")}>
-              Compare
-              {caret("compare")}
             </button>
             <Link to="/templates" className={LINK}>
               Templates
@@ -145,24 +159,19 @@ export function Header() {
             <Link to="/pricing" className={LINK}>
               Pricing
             </Link>
-            <Link to="/sponsors" className={LINK}>
-              Sponsors
-            </Link>
           </nav>
-        </div>
-        <div className="flex shrink-0 items-center gap-1 lg:gap-1.5">
-          <GithubLink cramped />
-          <a
-            href={site.x}
-            aria-label="Pyo on X"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground"
+        <div className="flex shrink-0 items-center justify-self-end gap-1 lg:gap-1.5">
+          {/* The call to deploy joins the header once the page has scrolled,
+              when the hero's own button is out of view. Its place is kept,
+              so nothing moves when it shows. */}
+          <div
+            className={`mr-1.5 transition-[opacity,visibility] duration-200 ${atTop ? "invisible opacity-0" : ""}`}
           >
-            <XLogoIcon size={14} />
-          </a>
-          <ThemeToggle />
-          <RouteButton to="/pricing" size="sm" className="ml-1.5">
-            Pyo Cloud
-          </RouteButton>
+            <RouteButton to="/" hash="install" size="sm">
+              Deploy now
+            </RouteButton>
+          </div>
+          <GithubLink cramped />
           <button
             type="button"
             aria-expanded={open}
@@ -184,33 +193,23 @@ export function Header() {
           onClick={(e) => {
             if ((e.target as HTMLElement).closest("a")) setMenu(null);
           }}
-          className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] animate-dropdown-in overflow-y-auto border-b border-border bg-background shadow-[0_24px_60px_-24px_rgb(0_0_0/0.45)]"
+          className="max-h-[calc(100dvh-3.5rem)] animate-menu-in overflow-y-auto"
         >
-          {menu === "compare" ? (
-            <nav aria-label="Compare" className="mx-auto max-w-6xl px-5 py-6">
-              <CompareGroups />
-            </nav>
-          ) : (
             <nav aria-label="Features" className="mx-auto max-w-6xl px-5 py-6">
-              <ul className="mb-4 flex flex-col gap-3 border-b border-border pb-4 md:hidden">
+              <ul className="mb-4 flex flex-col gap-0.5 border-b border-divider pb-3 md:hidden">
                 <li>
-                  <Link to="/templates" className="text-[14px] font-medium">
+                  <Link to="/templates" className={PHONE_LINK}>
                     Templates
                   </Link>
                 </li>
                 <li>
-                  <a href="/docs" className="text-[14px] font-medium">
+                  <a href="/docs" className={PHONE_LINK}>
                     Docs
                   </a>
                 </li>
                 <li>
-                  <Link to="/pricing" className="text-[14px] font-medium">
+                  <Link to="/pricing" className={PHONE_LINK}>
                     Pricing
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/sponsors" className="text-[14px] font-medium">
-                    Sponsors
                   </Link>
                 </li>
               </ul>
@@ -248,7 +247,7 @@ export function Header() {
 
               <Link
                 to="/" hash="features"
-                className="group/all mt-5 flex w-full items-center gap-1 border-t border-border pt-4 text-[13px] font-medium text-foreground/85 hover:text-foreground md:mt-6"
+                className="group/all mt-5 flex w-full items-center gap-1 border-t border-divider pt-4 text-[13px] font-medium text-foreground/85 hover:text-foreground md:mt-6"
               >
                 See all features
                 <ArrowRightIcon
@@ -256,42 +255,10 @@ export function Header() {
                   className="transition-transform group-hover/all:translate-x-0.5"
                 />
               </Link>
-
-              <div className="mt-5 border-t border-border pt-4 md:hidden">
-                <p className="mb-3 text-[14px] font-semibold">Compare</p>
-                <CompareGroups />
-              </div>
             </nav>
-          )}
         </div>
       ) : null}
+      </div>
     </header>
-  );
-}
-
-function CompareGroups() {
-  return (
-    <div className="grid grid-cols-2 gap-x-6 gap-y-5 md:gap-y-7">
-      {COMPARE_GROUPS.map((group) => (
-        <div key={group.kind}>
-          <p className="text-[13px] font-medium text-muted-foreground/70 md:text-[14px] md:font-semibold md:text-foreground">
-            {group.title}
-          </p>
-          <ul className="mt-1.5 grid md:grid-cols-2 md:gap-x-6">
-            {group.items.map((c) => (
-              <li key={c.slug}>
-                <Link
-                  to="/vs/$competitor"
-                  params={{ competitor: c.slug }}
-                  className={ITEM}
-                >
-                  Pyo vs {c.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
   );
 }

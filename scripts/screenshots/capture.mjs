@@ -35,7 +35,8 @@ const CLIP = { x: 0, y: 0, width: WIDTH - 10, height: HEIGHT };
 
 const PAGES = {
   overview: "/acme",
-  deployments: "/acme/prj_storefront/deployments",
+  deploy: "/acme/deploy/new",
+  service: "/acme/prj_storefront/svc_storefront_web",
   analytics: "/acme/observability/analytics",
   clusters: "/acme/clusters",
   templates: "/acme/templates",
@@ -44,7 +45,7 @@ const PAGES = {
 // Not on the site; captured only when named (`node capture.mjs servers`).
 const EXTRA = {
   servers: "/acme/clusters/production/servers",
-  service: "/acme/prj_storefront/svc_storefront_web",
+  deployments: "/acme/prj_storefront/deployments",
 };
 
 const only = process.argv.slice(2);
@@ -61,6 +62,8 @@ for (const theme of process.env.THEMES ? process.env.THEMES.split(",") : ["dark"
   await context.addInitScript((t) => {
     localStorage.clear();
     localStorage.setItem("theme", t);
+    // The first-run checklist is for a new install, not this team's page.
+    localStorage.setItem("pyo:checklist-dismissed", "1");
   }, theme);
   const page = await context.newPage();
   const errors = [];

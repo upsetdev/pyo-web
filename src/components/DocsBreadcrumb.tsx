@@ -65,10 +65,10 @@ export function DocsBreadcrumb() {
   if (!items.length) return null;
   return (
     <nav aria-label="Breadcrumb" className="mb-5">
-      <ol className="flex flex-wrap items-center gap-1.5 text-sm text-fd-muted-foreground">
+      <ol className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted-foreground">
         {items.map((it, i) => {
           const last = i === items.length - 1;
-          const cls = `truncate ${last ? "font-medium text-fd-primary" : "transition-colors hover:text-fd-foreground"}`;
+          const cls = `truncate ${last ? "text-fd-primary" : "transition-colors hover:text-foreground"}`;
           return (
             <li key={i} className="flex min-w-0 items-center gap-1.5">
               {i > 0 ? (

@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { ButtonLink } from "~/components/Button";
 import { GithubIcon } from "~/components/GithubIcon";
+import { PageSky } from "~/components/PageSky";
 import { site } from "~/config/site";
 import { seo } from "~/lib/seo";
 
@@ -169,7 +170,7 @@ function SectionHeading({ children, intro }: { children: ReactNode; intro?: Reac
 function SponsorsPage() {
   return (
     <main>
-      <section className="mx-auto max-w-5xl animate-fade-up px-5 pb-10 pt-16 sm:pt-24">
+      <PageSky>
         <h1 className="text-balance text-[36px] font-semibold leading-[1.1] tracking-tight text-foreground sm:text-[44px]">
           Sponsor Pyo
         </h1>
@@ -180,17 +181,17 @@ function SponsorsPage() {
         <div className="mt-8">
           <SponsorButton />
         </div>
-      </section>
+      </PageSky>
 
-      <section className="mx-auto max-w-5xl px-5 pt-14">
-        <div className="grid gap-1.5 rounded-[20px] frame-edge bg-muted p-1.5 md:grid-cols-2">
-          <div className="min-w-0 rounded-[14px] card-edge bg-card p-6 sm:p-8">
+      <section className="mx-auto max-w-5xl px-5">
+        <div className="grid gap-3 md:grid-cols-2">
+          <div className="min-w-0 rounded-xl border border-frame-border bg-muted p-6 sm:p-8">
             <h2 className="text-[15px] font-semibold">About upset.dev</h2>
             <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">
               upset.dev builds and maintains open-source tools for developers.
               Pyo is one of them.
             </p>
-            <ul className="mt-6 list-rows overflow-hidden rounded-[12px] border border-border/60">
+            <ul className="mt-6 list-rows overflow-hidden rounded-lg bg-foreground/[0.04]">
               {PROJECTS.map((p) => (
                 <li key={p.name}>
                   <a
@@ -220,7 +221,7 @@ function SponsorsPage() {
               <ArrowUpRightIcon size={12} aria-hidden />
             </a>
           </div>
-          <div className="flex min-w-0 flex-col rounded-[14px] card-edge bg-card p-6 sm:p-8">
+          <div className="flex min-w-0 flex-col rounded-xl border border-frame-border bg-muted p-6 sm:p-8">
             <h2 className="text-[15px] font-semibold">We love open source</h2>
             <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">
               We build in the open, and what we make is free to use. Sponsors
@@ -243,11 +244,11 @@ function SponsorsPage() {
         <SectionHeading intro="Monthly tiers on GitHub Sponsors. Pick one that suits you.">
           Supporters
         </SectionHeading>
-        <div className="mt-8 grid gap-1.5 rounded-[20px] frame-edge bg-muted p-1.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {SUPPORTERS.map((t) => (
             <div
               key={t.price}
-              className="flex min-w-0 flex-col rounded-[14px] card-edge bg-card p-6"
+              className="flex min-w-0 flex-col rounded-xl border border-frame-border bg-muted p-6"
             >
               <p className="flex items-baseline gap-1.5">
                 <span className="text-[32px] font-semibold leading-none tracking-[-0.02em]">
@@ -272,7 +273,7 @@ function SponsorsPage() {
         <SectionHeading intro="For companies that use Pyo. Each tier puts your logo, with a link, in more places.">
           Company sponsors
         </SectionHeading>
-        <ul className="mt-8 list-rows overflow-hidden rounded-[14px] card-edge bg-card">
+        <ul className="mt-8 list-rows overflow-hidden rounded-xl border border-frame-border bg-muted">
           {COMPANIES.map((t) => (
             <li
               key={t.name}
@@ -305,7 +306,7 @@ function SponsorsPage() {
 
       <section className="mx-auto max-w-5xl px-5 pt-24">
         <SectionHeading>Sponsors</SectionHeading>
-        <div className="mt-8 flex flex-col items-center rounded-[14px] border border-dashed border-border-strong px-6 py-14 text-center">
+        <div className="mt-8 flex flex-col items-center rounded-xl border border-dashed border-input px-6 py-14 text-center">
           <p className="text-[18px] font-semibold">Be the first to sponsor Pyo.</p>
           <p className="mt-2 max-w-md text-[14px] leading-relaxed text-muted-foreground">
             There are no sponsors yet. Sponsoring on GitHub takes a minute.

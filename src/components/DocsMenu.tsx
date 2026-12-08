@@ -26,7 +26,7 @@ export function DocsMenu() {
   }, [open]);
 
   return (
-    <div ref={root} className="relative ms-auto w-fit">
+    <div ref={root} className="relative w-fit">
       <button
         ref={trigger}
         type="button"
@@ -34,20 +34,20 @@ export function DocsMenu() {
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((o) => !o)}
-        className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
       >
         <ListIcon size={18} />
       </button>
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-1.5 w-44 animate-dropdown-in rounded-xl border border-border bg-popover p-1 shadow-[0_16px_40px_-16px_rgb(0_0_0/0.45)]"
+          className="absolute right-0 top-full z-50 mt-1.5 w-44 animate-dropdown-in rounded-xl border border-card-border bg-canvas p-1 shadow-pop"
         >
           <a
             href="/"
             role="menuitem"
             onClick={() => setOpen(false)}
-            className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-foreground/90 transition-colors hover:bg-accent hover:text-foreground"
+            className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-foreground transition-colors hover:bg-accent"
           >
             <HouseIcon size={15} className="shrink-0 text-muted-foreground" />
             Homepage

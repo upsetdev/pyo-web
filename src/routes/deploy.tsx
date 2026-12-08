@@ -14,6 +14,7 @@ import { CloudButton } from "~/components/CloudButton";
 import { CopyCommand } from "~/components/CopyCommand";
 import { DockerIcon } from "~/components/DockerIcon";
 import { GithubIcon } from "~/components/GithubIcon";
+import { PageSky } from "~/components/PageSky";
 import { site } from "~/config/site";
 import {
   checkSource,
@@ -139,7 +140,7 @@ function Snippet({ label, code }: { label: string; code: string }) {
   return (
     <div>
       <p className="text-[12px] font-medium text-muted-foreground">{label}</p>
-      <div className="mt-1.5 flex items-start gap-2 rounded-xl border border-border bg-background py-1.5 pl-3.5 pr-1.5">
+      <div className="mt-1.5 flex items-start gap-2 rounded-xl bg-foreground/[0.04] py-1.5 pl-3.5 pr-1.5">
         <code className="min-w-0 flex-1 break-all py-1.5 font-mono text-[12px] leading-5 text-foreground/90">
           {code}
         </code>
@@ -160,7 +161,7 @@ function ButtonPage() {
 
   return (
     <main className="[html[data-deploy-link]_&]:invisible">
-      <section className="mx-auto max-w-5xl animate-fade-up px-5 pb-10 pt-16 sm:pt-24">
+      <PageSky>
         <h1 className="text-balance text-[36px] font-semibold leading-[1.1] tracking-tight text-foreground sm:text-[44px]">
           Deploy with Pyo
         </h1>
@@ -184,11 +185,11 @@ function ButtonPage() {
             className="hidden dark:block"
           />
         </div>
-      </section>
+      </PageSky>
 
       <section className="mx-auto max-w-5xl px-5">
-        <div className="rounded-[20px] frame-edge bg-muted p-1.5">
-          <div className="rounded-[14px] card-edge bg-card p-6 sm:p-8">
+        <div>
+          <div className="rounded-xl border border-frame-border bg-muted p-6 sm:p-8">
             <h2 className="text-[15px] font-semibold">Your link</h2>
             <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">
               Pick what to deploy. The snippets below use it.
@@ -196,7 +197,7 @@ function ButtonPage() {
             <div
               role="radiogroup"
               aria-label="Source"
-              className="mt-5 inline-flex rounded-full border border-border bg-background p-0.5"
+              className="mt-5 inline-flex h-8 rounded-full bg-foreground/[0.05] p-0.5"
             >
               {KINDS.map((k) => (
                 <button
@@ -208,9 +209,9 @@ function ButtonPage() {
                     setKind(k);
                     setValue("");
                   }}
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-colors ${
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium transition-colors ${
                     kind === k
-                      ? "bg-card text-foreground shadow-sm ring-1 ring-border"
+                      ? "bg-card text-foreground ring-1 ring-card-border"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -232,7 +233,7 @@ function ButtonPage() {
               autoComplete="off"
               aria-invalid={!!error}
               aria-describedby={`${id}-hint`}
-              className="field mt-3 h-10 w-full max-w-md px-3.5 font-mono text-[13px] text-foreground placeholder:text-muted-foreground"
+              className="field mt-3 h-9 w-full max-w-md px-3.5 font-mono text-[13px] text-foreground placeholder:text-muted-foreground/80"
             />
             <p
               id={`${id}-hint`}
@@ -254,13 +255,13 @@ function ButtonPage() {
         <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
           Pick the one that suits your README.
         </p>
-        <div className="mt-8 grid gap-1.5 rounded-[20px] frame-edge bg-muted p-1.5 md:grid-cols-2">
+        <div className="mt-8 grid gap-3 md:grid-cols-2">
           {BADGES.map((b) => {
             const src = badgeUrl(b.file);
             return (
-              <div key={b.file} className="min-w-0 rounded-[14px] card-edge bg-card p-5 sm:p-6">
+              <div key={b.file} className="min-w-0 rounded-xl border border-frame-border bg-muted p-5 sm:p-6">
                 <div
-                  className={`flex h-28 items-center justify-center rounded-xl border border-border ${
+                  className={`flex h-28 items-center justify-center rounded-lg border border-divider ${
                     b.surface === "light" ? "bg-white" : "bg-[#0d1117]"
                   }`}
                 >
@@ -302,7 +303,7 @@ function InvalidLink({ problem }: { problem: Problem }) {
         <p className="mt-4 text-[16px] leading-relaxed text-muted-foreground">{problem.error}</p>
         <Link
           to="/deploy"
-          className="mt-8 inline-flex h-11 items-center rounded-full border border-border-strong bg-card px-6 text-[14px] font-medium text-foreground transition-colors hover:bg-accent"
+          className="mt-8 inline-flex h-11 items-center rounded-full border border-input bg-card px-6 text-[14px] font-medium text-foreground transition-colors hover:border-input-hover hover:bg-accent"
         >
           About the Deploy with Pyo button
         </Link>
@@ -342,9 +343,9 @@ function Choice({
   muted?: boolean;
 }) {
   return (
-    <div className={`flex min-w-0 flex-col rounded-[14px] card-edge bg-card p-6 sm:p-8 ${muted ? "text-muted-foreground" : ""}`}>
+    <div className={`flex min-w-0 flex-col rounded-xl border border-frame-border bg-muted p-6 sm:p-8 ${muted ? "text-muted-foreground" : ""}`}>
       <div className="flex items-center gap-2.5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-muted-foreground">
           {icon}
         </span>
         <h2 className={`text-[15px] font-semibold ${muted ? "" : "text-foreground"}`}>{title}</h2>
@@ -390,7 +391,7 @@ function DeploySource({ source }: { source: Source }) {
         <h1 className="mt-3 break-words text-[32px] font-semibold leading-[1.1] tracking-tight sm:text-[44px]">
           Deploy <Breakable text={source.label} />
         </h1>
-        <div className="mt-5 inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-card py-1.5 pl-3 pr-3.5 text-[13px]">
+        <div className="mt-5 inline-flex h-8 max-w-full items-center gap-2 rounded-full border border-input px-3 text-[13px]">
           <span className="text-foreground">
             <SourceIcon source={source} size={14} />
           </span>
@@ -411,7 +412,7 @@ function DeploySource({ source }: { source: Source }) {
       </section>
 
       <section className="mx-auto max-w-5xl px-5">
-        <div className="grid gap-1.5 rounded-[20px] frame-edge bg-muted p-1.5 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2">
           <Choice icon={<HardDrivesIcon size={16} aria-hidden />} title="Your Pyo">
             <form onSubmit={submit} noValidate className="mt-4 flex flex-1 flex-col">
               <label htmlFor={id} className="text-[13px] font-medium text-foreground">
@@ -431,7 +432,7 @@ function DeploySource({ source }: { source: Source }) {
                 inputMode="url"
                 aria-invalid={error}
                 aria-describedby={`${id}-hint`}
-                className="field mt-2 h-10 w-full px-3.5 font-mono text-[13px] text-foreground placeholder:text-muted-foreground"
+                className="field mt-2 h-9 w-full px-3.5 font-mono text-[13px] text-foreground placeholder:text-muted-foreground/80"
               />
               <p
                 id={`${id}-hint`}

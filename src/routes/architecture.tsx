@@ -1,5 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArchitectureDiagram } from "~/components/ArchitectureDiagram";
+import { ButtonLink, RouteButton } from "~/components/Button";
+import { PageSky } from "~/components/PageSky";
+import { Install } from "~/components/Sections";
+import { site } from "~/config/site";
 import { seo } from "~/lib/seo";
 
 export const Route = createFileRoute("/architecture")({
@@ -28,8 +32,8 @@ const HIGHLIGHTS = [
 
 function ArchitecturePage() {
   return (
-    <main className="pb-24 sm:pb-32">
-      <section className="mx-auto max-w-[820px] animate-fade-up px-5 pb-12 pt-16 text-center sm:pb-14 sm:pt-24 lg:pb-16">
+    <main>
+      <PageSky className="max-w-[820px]" center>
         <h1 className="text-balance text-[36px] font-semibold leading-[1.1] tracking-tight text-foreground sm:text-[44px] lg:text-[52px]">
           How Pyo works
         </h1>
@@ -40,17 +44,27 @@ function ArchitecturePage() {
           {HIGHLIGHTS.map((h) => (
             <li
               key={h}
-              className="rounded-full border border-primary/35 bg-primary/[0.08] px-3 py-1 font-mono text-[12px] text-foreground/85"
+              className="badge font-mono"
             >
               {h}
             </li>
           ))}
         </ul>
-      </section>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <RouteButton to="/architecture" hash="install">
+            Deploy now
+          </RouteButton>
+          <ButtonLink href={site.demoUrl} variant="secondary">
+            Live demo
+          </ButtonLink>
+        </div>
+      </PageSky>
 
       <section className="mx-auto max-w-6xl px-5">
         <ArchitectureDiagram />
       </section>
+
+      <Install />
     </main>
   );
 }

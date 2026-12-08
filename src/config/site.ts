@@ -4,13 +4,17 @@ export const site = {
   name: "Pyo",
   /** Under 60 characters, so search results show all of it. */
   title: "Pyo: Open-source, self-hosted PaaS for your own infrastructure",
-  /** The positioning line, word for word. At 175 characters, search results may cut its end. */
+  /** What Pyo is, with no other product named. Under 160 characters, so search results show all of it. */
   description:
-    "The open-source PaaS alternative to Vercel, Netlify, Railway, Render and Fly.io. Deploy apps, run services, and create isolated sandboxes, from one machine to a whole cluster.",
+    "An open-source, self-hosted PaaS. Deploy apps, databases and sandboxes on your own servers, from the dashboard, the CLI or your AI agent.",
   /** Renders each page's social card (see lib/seo.ts). */
   ogImageUrl: "https://og.upset.dev/image",
   url: "https://pyo.dev",
   github: "https://github.com/upsetdev/pyo",
+  /** Pyo in a browser tab, with nothing to install. */
+  tryUrl: "https://try.pyo.dev",
+  /** The dashboard with made-up data and no sign-in. */
+  demoUrl: "https://demo.pyo.dev",
   x: "https://x.com/pyo_dev",
   xHandle: "@pyo_dev",
   docsRepo: "https://github.com/upsetdev/pyo-docs",

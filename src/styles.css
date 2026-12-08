@@ -20,13 +20,13 @@
     --canvas: 0 0% 4.3%; /* #0b0b0b: the content area */
     --background: 0 0% 0%;
     --foreground: 0 0% 96%;
-    --card: 0 0% 5.7%; /* #0f0f0f: a card inside its frame (--muted, #131313), a step above the page */
+    --card: 0 0% 5.7%; /* #0f0f0f: the fill of secondary buttons and switch thumbs */
     --card-foreground: 0 0% 96%;
-    --popover: 0 0% 10%; /* #1a1a1a: menus and tooltips, above cards */
+    --popover: 0 0% 10%; /* #1a1a1a: unused here (popups take --canvas), kept as the dashboard's */
     --primary: 222 100% 57%;
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 8.6%; /* #161616 */
-    --muted: 0 0% 7.6%; /* #131313: the frame around cards */
+    --muted: 0 0% 7.6%; /* #131313: a surface (card, panel, box, tile) */
     --muted-foreground: 0 0% 67%;
     --accent: 0 0% 12.5%; /* #202020: hover fill */
     --destructive: 0 70% 52%;
@@ -34,17 +34,19 @@
     --warning: 38 92% 56%;
     --info: 222 100% 65%;
     --border: 0 0% 14.2%; /* #242424: decorative lines, quiet but visible */
-    --border-strong: 0 0% 25.8%; /* #424242: outlines on secondary buttons */
-    --card-border: 0 0% 20%; /* #333333: a card's own edge, apart from dividers */
+    --border-strong: 0 0% 25.8%; /* #424242: firmer outlines */
+    --card-border: 0 0% 20%; /* #333333: the edge of popups (menus, dialogs) */
     --divider: 0 0% 15.7%; /* #282828: rows in a list */
     --shell-border: 0 0% 11%; /* #1c1c1c: the edges of the site's chrome (header, docs sidebar and bar) */
-    --card-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.04);
-    --frame-border: 0 0% 11.8%; /* #1e1e1e: the frame's hairline, softer than a card's */
+    --frame-border: 0 0% 11.8%; /* #1e1e1e: a surface's hairline */
     --field: 0 0% 4.7%;
     --field-shadow: inset 0 1px 1px 0 rgb(0 0 0 / 0.25);
-    --input: 0 0% 29%;
-    --input-hover: 0 0% 40%;
+    --input: 0 0% 22%; /* #383838: fields and secondary buttons */
+    --input-hover: 0 0% 32%; /* #525252 */
     --ring: 222 100% 62%;
+    /* Popups only: surfaces on the page have no shadow. */
+    --elev-2: 0 16px 40px -12px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(0 0 0 / 0.4), inset 0 1px 0 0 rgb(255 255 255 / 0.06);
+    --backdrop: rgb(0 0 0 / 0.7);
     --sidebar: 0 0% 2%; /* #050505: the sidebar, darker than the content */
     --sidebar-border: 0 0% 2%;
     --content: 0 0% 2%;
@@ -52,6 +54,9 @@
     --series-1: #2465ff;
     --series-2: #0a9cbd;
     --series-3: #f0884b; /* coral: no purple */
+    /* Feature icons cycle through five colours: these two, the blue, coral and green. */
+    --icon-pink: hsl(330 90% 72%);
+    --icon-yellow: hsl(46 95% 58%);
     --chart-grid: 0 0% 12%;
     color-scheme: dark;
   }
@@ -65,32 +70,35 @@
     --popover: 0 0% 100%;
     --primary: 222 100% 50%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 96%;
+    --secondary: 0 0% 95%;
     --muted: 0 0% 96%;
     --muted-foreground: 0 0% 40%;
-    --accent: 0 0% 95%;
+    --accent: 0 0% 94%; /* hover fill */
     --destructive: 0 72% 48%;
     --success: 152 70% 29%; /* 5:1 as text */
     --warning: 30 95% 35%; /* 4.8:1 as text */
     --info: 222 100% 50%;
     --border: 0 0% 90%;
-    --border-strong: 0 0% 80%; /* #cccccc: outlines on secondary buttons */
+    --border-strong: 0 0% 80%; /* #cccccc: firmer outlines */
     --card-border: 0 0% 86.5%; /* #dddddd */
     --divider: 0 0% 91.5%; /* #e9e9e9: rows in a list */
     --shell-border: 0 0% 91%; /* #e8e8e8 */
-    --card-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04);
     --frame-border: 0 0% 92%; /* #ebebeb */
     --field: 0 0% 100%;
     --field-shadow: inset 0 1px 1px 0 rgb(0 0 0 / 0.03);
-    --input: 0 0% 68%;
-    --input-hover: 0 0% 55%;
+    --input: 0 0% 82%; /* #d1d1d1 */
+    --input-hover: 0 0% 70%; /* #b3b3b3 */
     --ring: 222 100% 50%;
+    --elev-2: 0 12px 32px -8px rgb(0 0 0 / 0.18), 0 2px 6px 0 rgb(0 0 0 / 0.06);
+    --backdrop: rgb(0 0 0 / 0.4);
     --sidebar: 0 0% 96%; /* the layered card surround (--muted) */
     --sidebar-border: 0 0% 96%;
     --content: 0 0% 97%;
     --series-1: #004cff;
     --series-2: #0aa5c8;
     --series-3: #c2570c;
+    --icon-pink: hsl(330 80% 46%);
+    --icon-yellow: hsl(42 95% 42%);
     --chart-grid: 0 0% 91%;
     color-scheme: light;
   }
@@ -106,32 +114,35 @@
       --popover: 0 0% 100%;
       --primary: 222 100% 50%;
       --primary-foreground: 0 0% 100%;
-      --secondary: 0 0% 96%;
+      --secondary: 0 0% 95%;
       --muted: 0 0% 96%;
       --muted-foreground: 0 0% 40%;
-      --accent: 0 0% 95%;
+      --accent: 0 0% 94%; /* hover fill */
       --destructive: 0 72% 48%;
       --success: 152 70% 29%; /* 5:1 as text */
       --warning: 30 95% 35%; /* 4.8:1 as text */
       --info: 222 100% 50%;
       --border: 0 0% 90%;
-    --border-strong: 0 0% 80%; /* #cccccc: outlines on secondary buttons */
+    --border-strong: 0 0% 80%; /* #cccccc: firmer outlines */
     --card-border: 0 0% 86.5%; /* #dddddd */
     --divider: 0 0% 91.5%; /* #e9e9e9: rows in a list */
     --shell-border: 0 0% 91%; /* #e8e8e8 */
-    --card-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04);
     --frame-border: 0 0% 92%; /* #ebebeb */
     --field: 0 0% 100%;
     --field-shadow: inset 0 1px 1px 0 rgb(0 0 0 / 0.03);
-    --input: 0 0% 68%;
-    --input-hover: 0 0% 55%;
+    --input: 0 0% 82%; /* #d1d1d1 */
+    --input-hover: 0 0% 70%; /* #b3b3b3 */
       --ring: 222 100% 50%;
+      --elev-2: 0 12px 32px -8px rgb(0 0 0 / 0.18), 0 2px 6px 0 rgb(0 0 0 / 0.06);
+      --backdrop: rgb(0 0 0 / 0.4);
       --sidebar: 0 0% 96%; /* the layered card surround (--muted) */
       --sidebar-border: 0 0% 96%;
       --content: 0 0% 97%;
       --series-1: #004cff;
       --series-2: #0aa5c8;
       --series-3: #c2570c;
+      --icon-pink: hsl(330 80% 46%);
+      --icon-yellow: hsl(42 95% 42%);
       --chart-grid: 0 0% 91%;
       color-scheme: light;
     }
@@ -164,6 +175,9 @@
   --color-frame-border: hsl(var(--frame-border));
   --color-field: hsl(var(--field));
   --color-input: hsl(var(--input));
+  --color-input-hover: hsl(var(--input-hover));
+  --shadow-field: var(--field-shadow);
+  --shadow-pop: var(--elev-2);
   --color-ring: hsl(var(--ring));
   --color-sidebar: hsl(var(--sidebar));
   --color-sidebar-border: hsl(var(--sidebar-border));
@@ -176,6 +190,7 @@
     "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --animate-dropdown-in: dropdown-in 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-menu-in: menu-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -204,6 +219,18 @@
   :focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
+  }
+}
+
+/* The header's menu: its content settles into the header's own sheet. */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -245,8 +272,9 @@
 }
 
 /*
-  The primary button, as in the dashboard: a flat brand fill with a crisp rim
-  and a soft glow. Lighter on hover, darker when pressed.
+  The primary button, as in the dashboard (btn-emerge there): lit from the
+  top, with a crisp rim and a soft glow in the brand color. It lifts on hover
+  and settles when pressed. Nothing else on the site glows.
 */
 @utility btn-emerge {
   background-color: hsl(var(--primary));
@@ -273,6 +301,9 @@
       inset 0 1px 2px 0 rgb(0 0 0 / 0.25),
       0 0 0 1px color-mix(in oklab, hsl(var(--primary)) 75%, black);
   }
+  &:disabled {
+    box-shadow: 0 0 0 1px color-mix(in oklab, hsl(var(--primary)) 80%, black);
+  }
   @media (prefers-reduced-motion: reduce) {
     &:hover {
       transform: none;
@@ -280,30 +311,19 @@
   }
 }
 
-/* A card's edge, as in the dashboard: its own border, with a top highlight in
-   dark and a soft shadow in light. Frames around cards have no border. */
-@utility card-edge {
-  border-width: 1px;
-  border-color: hsl(var(--card-border));
-  box-shadow: var(--card-shadow);
-}
-/* Cards you can click: the edge firms up on hover. */
-@utility card-edge-hover {
-  &:hover {
-    border-color: hsl(var(--border-strong) / 0.7);
-  }
-}
+/*
+  A surface, as in the dashboard: a card, panel, box or tile is one flat fill
+  with a hairline, written out where it's used
+  (rounded-xl border border-frame-border bg-muted). No shadow, and nothing
+  raised inside a tinted frame. One you can click fills with bg-accent on
+  hover. Rows inside a surface are divided with border-divider.
+*/
 
-/* The soft ring around cards: a hairline, softer than the card's own edge. */
-@utility frame-edge {
-  border: 1px solid hsl(var(--frame-border));
-}
-
-/* Text fields, as in the dashboard: inset, a firmer edge on hover, and a
-   primary ring on focus (destructive when invalid). */
+/* Single-line fields, as in the dashboard: an inset pill, a firmer edge on
+   hover, and a primary ring on focus (destructive when invalid). */
 @utility field {
   border: 1px solid hsl(var(--input));
-  border-radius: 10px;
+  border-radius: 9999px;
   background-color: hsl(var(--field));
   box-shadow: var(--field-shadow);
   transition: border-color 150ms, box-shadow 150ms;
@@ -331,9 +351,9 @@
 }
 
 /*
-  Rows in a list card, as in the dashboard: full-width dividers between rows (none
-  above the first or below the last). A hovered row's fill runs to the card's
-  edges; the lines stay as they are.
+  Rows in a surface, as in the dashboard: full-width dividers between rows (none
+  above the first or below the last). A hovered row's fill runs to the
+  surface's edges; the lines stay as they are.
 */
 @utility list-rows {
   & > :where(*) {
@@ -351,19 +371,34 @@
   }
 }
 
-/* The faint diagonal dashes behind the hero and the closing section. */
-.dash-pattern {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M20 20l34 30M80 75l34 30' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
-  opacity: 0.07;
-}
-:root[data-theme="light"] .dash-pattern {
-  filter: invert(1);
-  opacity: 0.05;
+/* A small label, as the dashboard's Badge: neutral unless a tone is added. */
+@utility badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  border-radius: 6px;
+  padding-inline: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 20px;
+  background-color: hsl(var(--secondary));
+  color: hsl(var(--muted-foreground));
 }
 
 /*
-  The docs use Pyo's tokens, with their own accent for links and active states.
-  The site and the dashboard keep the brand blue.
+  The docs use Pyo's tokens: the dashboard's flat surfaces and hairlines. A
+  surface is --muted with a --frame-border hairline, rows inside one are
+  divided with --divider, and popups take the page's colour with a
+  --card-border edge and a shadow.
+
+  Their accent is their own: each segment has a colour (pink for Core, green
+  for CLI, yellow for API, cyan for MCP), for links, the current page, the
+  outline and icons. The site and the dashboard keep the brand blue.
 */
 :root,
 :root[data-theme="dark"] {
@@ -372,13 +407,6 @@
   --segment-api: hsl(46 95% 58%);
   --segment-mcp: hsl(190 80% 60%);
   --docs-accent: var(--segment-core);
-  --docs-border: 0 0% 18%; /* clearer than --border: lines in reading content */
-  --docs-control: 0 0% 8%;
-  --docs-control-border: 0 0% 14.2%; /* = --border */
-  --docs-kbd: rgb(0 0 0 / 0.45);
-  --docs-card: 0 0% 8%; /* a step above the page (#0b0b0b) */
-  --docs-card-hover: 0 0% 11.5%;
-  --icon-yellow: hsl(46 95% 58%);
 }
 :root[data-theme="light"] {
   --segment-core: hsl(330 80% 46%);
@@ -386,20 +414,23 @@
   --segment-api: hsl(36 95% 32%);
   --segment-mcp: hsl(192 85% 32%);
   --docs-accent: var(--segment-core);
-  --docs-border: 0 0% 85%;
-  --docs-control: 0 0% 100%;
-  --docs-control-border: 0 0% 90%;
-  --docs-kbd: rgb(0 0 0 / 0.06);
-  --docs-card: 0 0% 96%;
-  --docs-card-hover: 0 0% 93%;
-  --icon-yellow: hsl(42 95% 42%);
+}
+/* Each segment has its own accent. On the root, so menus opened outside the layout get it too. */
+:root:has(#nd-docs-layout[data-segment="cli"]) {
+  --docs-accent: var(--segment-cli);
+}
+:root:has(#nd-docs-layout[data-segment="api"]) {
+  --docs-accent: var(--segment-api);
+}
+:root:has(#nd-docs-layout[data-segment="mcp"]) {
+  --docs-accent: var(--segment-mcp);
 }
 :root {
-  --color-fd-background: hsl(var(--background));
+  --color-fd-background: hsl(var(--canvas));
   --color-fd-foreground: hsl(var(--foreground));
-  --color-fd-card: hsl(var(--card));
+  --color-fd-card: hsl(var(--muted));
   --color-fd-card-foreground: hsl(var(--card-foreground));
-  --color-fd-popover: hsl(var(--popover));
+  --color-fd-popover: hsl(var(--canvas));
   --color-fd-popover-foreground: hsl(var(--foreground));
   --color-fd-primary: var(--docs-accent);
   --color-fd-primary-foreground: hsl(var(--primary-foreground));
@@ -409,44 +440,21 @@
   --color-fd-muted-foreground: hsl(var(--muted-foreground));
   --color-fd-accent: hsl(var(--accent));
   --color-fd-accent-foreground: hsl(var(--foreground));
-  --color-fd-border: hsl(var(--docs-border));
+  --color-fd-border: hsl(var(--frame-border));
   --color-fd-ring: hsl(var(--ring));
+  --color-fd-overlay: var(--backdrop);
 }
 
 /* Like the dashboard: a darker sidebar beside the page. */
 #nd-docs-layout {
   position: relative;
   background: hsl(var(--canvas));
-  /* Clearer lines than the dashboard's: here they separate reading content. */
-  --border: var(--docs-border);
-  /* Cards and buttons lift off the page. */
-  --card: var(--docs-card);
-  --color-fd-card: hsl(var(--docs-card));
-}
-/* Cards lift off the page. */
-#nd-page .prose a[data-card="true"],
-#nd-page a.rounded-lg.border {
-  background: hsl(var(--docs-card));
-  border-color: hsl(var(--card-border));
-  box-shadow: var(--card-shadow);
-}
-#nd-page .prose a[data-card="true"]:hover,
-#nd-page a.rounded-lg.border:hover {
-  background: hsl(var(--docs-card-hover));
-  border-color: hsl(var(--border-strong) / 0.7);
-}
-/* The icon tile takes the page's colour, so it still shows on the card. */
-#nd-page .prose a[data-card="true"] > div:first-child {
-  background: hsl(var(--canvas));
-  box-shadow: none;
-}
-/* Code blocks stay as they were: they aren't cards. */
-#nd-page figure {
-  --color-fd-card: hsl(var(--canvas));
+  /* Every edge here is a surface's hairline unless a rule below says otherwise. */
+  --border: var(--frame-border);
 }
 /* Search and the phone sidebar open outside the layout. */
 [role="dialog"] {
-  --border: var(--docs-border);
+  --border: var(--frame-border);
 }
 /* As in the dashboard: a quiet shell line beside the sidebar and under the bar. */
 #nd-sidebar {
@@ -471,6 +479,11 @@
 #nd-page .prose strong {
   color: hsl(var(--foreground));
 }
+#nd-page .prose :is(h2, h3, h4) {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: hsl(var(--foreground));
+}
 #nd-page .prose h2 {
   margin-top: 2.6em;
 }
@@ -480,108 +493,233 @@
 #nd-page > :last-child {
   margin-top: 56px;
 }
-/* Other links, as in the dashboard too: quieter, so the active one stands out. */
-[id^="nd-sidebar"] [data-radix-scroll-area-viewport] :is(a, button):not([data-active="true"]) {
+
+/*
+  Surfaces in a page. Fumadocs draws cards, code blocks, callouts, tabs and
+  tables as rounded boxes already; here they get the flat fill and hairline,
+  and lose their shadows.
+*/
+/* Cards: one flat surface, filled with the hover colour when it's a link. */
+#nd-page .prose [data-card="true"] {
+  box-shadow: none;
+}
+#nd-page .prose a[data-card="true"]:hover {
+  background: hsl(var(--accent));
+}
+/* The icon tile: a fill, no edge. */
+#nd-page .prose [data-card="true"] > div:first-child {
+  border: 0;
+  background: hsl(var(--accent));
+  box-shadow: none;
+}
+/* The links to the previous and next page, under a page. */
+#nd-page a.rounded-lg.border {
+  border-radius: 12px;
+  background: hsl(var(--muted));
+}
+#nd-page a.rounded-lg.border:hover {
+  background: hsl(var(--accent));
+}
+/* Code blocks: flat. A title bar and the tabs above one are rows inside it. */
+#nd-page figure.shiki > div:first-child:has(figcaption) {
+  border-color: hsl(var(--divider));
+}
+/* The copy button sits on the code: no frosted tile behind it. */
+#nd-page figure.shiki > div.absolute {
+  backdrop-filter: none;
+}
+/* Inside a surface (a tab, a step, a callout), a code block is inset, not a second card. */
+#nd-page [role="tabpanel"] figure.shiki {
+  background: transparent;
+}
+#nd-page :is([data-card="true"], .api-card, div[style*="--callout-color"]) figure.shiki {
+  background: hsl(var(--foreground) / 0.04);
+}
+/*
+  Tabs, as the dashboard's underline tabs: one line under the list, a blue
+  bar under the active tab, its label in the text colour. (The response
+  codes on an API page are a switch, not tabs: see below.)
+*/
+#nd-page [role="tablist"]:not([data-activation-direction]) {
+  box-shadow: inset 0 -1px 0 hsl(var(--divider));
+}
+#nd-page [role="tab"]:not([data-activation-direction]) {
+  border-bottom: 2px solid transparent;
   color: hsl(var(--muted-foreground));
 }
-[id^="nd-sidebar"] [data-radix-scroll-area-viewport] :is(a, button):not([data-active="true"]):hover {
-  background: rgb(0 0 0 / 0.035);
+#nd-page [role="tab"]:not([data-activation-direction]):hover,
+#nd-page [role="tab"]:not([data-activation-direction])[data-state="active"] {
   color: hsl(var(--foreground));
 }
-.dark [id^="nd-sidebar"] [data-radix-scroll-area-viewport] :is(a, button):not([data-active="true"]) {
-  color: rgb(255 255 255 / 0.5);
+#nd-page [role="tab"]:not([data-activation-direction])[data-state="active"] {
+  border-bottom-color: var(--docs-accent);
 }
-.dark [id^="nd-sidebar"] [data-radix-scroll-area-viewport] :is(a, button):not([data-active="true"]):hover {
-  background: rgb(255 255 255 / 0.01);
-  color: rgb(255 255 255 / 0.85);
+/* Code tabs draw a bar of their own: the tab's border is the one bar. */
+#nd-page [role="tab"] > div.absolute {
+  display: none;
 }
-.dark [id^="nd-sidebar"] [data-radix-scroll-area-viewport] :is(a, button):not([data-active="true"]) svg {
-  color: rgb(255 255 255 / 0.45);
+/* A tab's content sits on the tabs' own surface: no card inside a frame. */
+#nd-page div:has(> [role="tablist"]:not([data-activation-direction])) {
+  background: hsl(var(--muted));
 }
-.dark [id^="nd-sidebar"] [data-radix-scroll-area-viewport] :is(a, button):not([data-active="true"]):hover svg {
-  color: rgb(255 255 255 / 0.85);
+#nd-page [role="tabpanel"]:not([data-activation-direction]) {
+  border-radius: 0;
+  background: transparent;
 }
-/* The active link: the dashboard's pill (navItemClass in AppShell), in the accent. */
-#nd-sidebar a[data-active="true"],
-#nd-sidebar button[data-active="true"] {
-  background: hsl(var(--canvas));
-  color: var(--docs-accent);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+/* Tables, in the docs and on the legal pages: one surface, its rows divided by hairlines. */
+:is(#nd-page .prose, .legal-page) table {
+  border-color: hsl(var(--frame-border));
+  background: hsl(var(--muted));
 }
-[id^="nd-sidebar"] a[data-active="true"],
-[id^="nd-sidebar"] button[data-active="true"] {
+:is(#nd-page .prose, .legal-page) :is(th, td) {
+  border-color: hsl(var(--divider));
+}
+:is(#nd-page .prose, .legal-page) th {
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+}
+:is(#nd-page .prose, .legal-page) hr {
+  border-color: hsl(var(--divider));
+}
+
+/*
+  Links in the sidebar, as in the dashboard's (navItemClass): bright text at
+  a normal weight, and the same grey fill on hover and on the current page.
+  No accent colour, no bold.
+*/
+[id^="nd-sidebar"] [data-radix-scroll-area-viewport] :is(a, button) {
+  color: hsl(var(--foreground));
   font-weight: 400;
+  transition: background-color 200ms ease-out;
 }
-#nd-sidebar a[data-active="true"]::before {
+[id^="nd-sidebar"] [data-radix-scroll-area-viewport] :is(a, button):hover,
+[id^="nd-sidebar"] [data-radix-scroll-area-viewport] :is(a, button)[data-active="true"] {
+  background: hsl(var(--foreground) / 0.09);
+  color: hsl(var(--foreground));
+}
+/* Icons: a mid grey under the text, full strength when current or hovered. */
+[id^="nd-sidebar"] [data-radix-scroll-area-viewport] :is(a, button) svg {
+  color: hsl(var(--foreground) / 0.5);
+  transition: color 200ms ease-out;
+}
+[id^="nd-sidebar"] [data-radix-scroll-area-viewport] :is(a, button):hover svg,
+[id^="nd-sidebar"] [data-radix-scroll-area-viewport] :is(a, button)[data-active="true"] svg {
+  color: hsl(var(--foreground));
+}
+[id^="nd-sidebar"] a[data-active="true"]::before {
   content: none;
-}
-.dark #nd-sidebar a[data-active="true"],
-.dark #nd-sidebar button[data-active="true"] {
-  box-shadow: none;
 }
 /* So the last links never end against the bottom of the screen. */
 [id^="nd-sidebar"] [data-radix-scroll-area-viewport] {
   padding-bottom: 72px;
 }
-#nd-sidebar p {
+/* Group headings, as the dashboard's (NAV_LABEL). */
+[id^="nd-sidebar"] [data-radix-scroll-area-viewport] p {
   font-size: 12px;
   font-weight: 500;
-  color: color-mix(in oklab, hsl(var(--foreground)) 85%, transparent);
+  color: hsl(var(--muted-foreground) / 0.8);
 }
 /* Room between the logo row and search. */
 #nd-sidebar div:has(> a[href="/docs"]) {
   margin-bottom: 10px;
 }
-/* Each segment has its own accent. On the root, so menus opened outside the layout get it too. */
-:root:has(#nd-docs-layout[data-segment="cli"]) {
-  --docs-accent: var(--segment-cli);
+/* The current page in the sidebar, and its icon, in the segment's colour. */
+[id^="nd-sidebar"] [data-radix-scroll-area-viewport] :is(a, button)[data-active="true"],
+[id^="nd-sidebar"] [data-radix-scroll-area-viewport] :is(a, button)[data-active="true"] svg {
+  color: var(--docs-accent);
 }
-:root:has(#nd-docs-layout[data-segment="api"]) {
-  --docs-accent: var(--segment-api);
+/* The outline beside a page: the current heading in the segment's colour. */
+#nd-toc a[data-active="true"] {
+  color: var(--docs-accent);
 }
-:root:has(#nd-docs-layout[data-segment="mcp"]) {
-  --docs-accent: var(--segment-mcp);
-}
-/* The segment switcher and search: matching soft pills. */
-[id^="nd-sidebar"] button[aria-haspopup="dialog"],
+/*
+  The segment switcher and search: pills at a field's height, with a field's
+  edge. Search is a field, the switcher a secondary button.
+*/
+[id^="nd-sidebar"] button[aria-haspopup="dialog"][data-state],
 [id^="nd-sidebar"] button[data-search-full] {
-  min-height: 44px;
-  padding-inline: 12px;
-  border-color: hsl(var(--docs-control-border));
-  border-radius: 14px;
-  background: hsl(var(--docs-control));
+  height: 36px;
+  padding-block: 0;
+  padding-inline: 12px 8px;
+  border: 1px solid hsl(var(--input));
+  border-radius: 9999px;
+  background: transparent;
+  transition: border-color 150ms, background-color 150ms;
 }
-[id^="nd-sidebar"] button[aria-haspopup="dialog"]:hover,
+[id^="nd-sidebar"] button[data-search-full] {
+  background: hsl(var(--field));
+  box-shadow: var(--field-shadow);
+}
+[id^="nd-sidebar"] button[aria-haspopup="dialog"][data-state]:hover,
+[id^="nd-sidebar"] button[aria-haspopup="dialog"][data-state="open"] {
+  border-color: hsl(var(--input-hover));
+  background: hsl(var(--accent));
+}
 [id^="nd-sidebar"] button[data-search-full]:hover {
-  background: hsl(var(--docs-card-hover));
+  border-color: hsl(var(--input-hover));
+  background: hsl(var(--field));
 }
-/* The segment reads as a title. */
-#nd-sidebar button[aria-haspopup="dialog"] p:first-child,
-[id^="nd-sidebar"] button[aria-haspopup="dialog"] p:first-child {
-  font-size: 14px;
+/* The segment's name. */
+[id^="nd-sidebar"] button[aria-haspopup="dialog"][data-state] p {
+  font-size: 13px;
   font-weight: 500;
   color: hsl(var(--foreground));
 }
-/* The open segment menu: compact, on a solid surface. */
+/*
+  On a phone Fumadocs puts the segment icons in a bordered square and adds
+  the segment's description to the switcher. Here they are as on a desktop:
+  the icon alone at 20px, and one line in the switcher.
+*/
+@media (width < 48rem) {
+  :is(
+      [id^="nd-sidebar"] button[aria-haspopup="dialog"][data-state],
+      [role="dialog"]:has(> a .fd-page-tree-item-name) > a
+    )
+    > div:first-child {
+    width: 20px;
+    height: 20px;
+  }
+  :is(
+      [id^="nd-sidebar"] button[aria-haspopup="dialog"][data-state],
+      [role="dialog"]:has(> a .fd-page-tree-item-name) > a
+    )
+    > div:first-child
+    > div {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  [role="dialog"]:has(> a .fd-page-tree-item-name) > a > div:first-child {
+    margin-bottom: auto;
+  }
+  [id^="nd-sidebar"] button[aria-haspopup="dialog"][data-state] p + p {
+    display: none;
+  }
+}
+/* The open segment menu, as a dashboard menu: the page's colour, a hairline, a shadow. */
 [role="dialog"]:has(> a .fd-page-tree-item-name) {
-  gap: 2px;
-  padding: 6px;
-  border-color: hsl(var(--docs-control-border));
-  border-radius: 16px;
-  background: hsl(var(--popover));
-  box-shadow: 0 16px 40px -16px rgb(0 0 0 / 0.45);
+  gap: 0;
+  padding: 4px;
+  border-color: hsl(var(--card-border));
+  border-radius: 12px;
+  background: hsl(var(--canvas));
+  box-shadow: var(--elev-2);
   backdrop-filter: none;
 }
 [role="dialog"]:has(> a .fd-page-tree-item-name) > a {
   gap: 10px;
-  padding: 8px;
-  border-radius: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
 }
 [role="dialog"]:has(> a .fd-page-tree-item-name) > a:hover {
-  background: hsl(var(--docs-card-hover));
+  background: hsl(var(--accent));
 }
 [role="dialog"]:has(> a .fd-page-tree-item-name) p:first-child {
-  font-size: 13.5px;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 18px;
   color: hsl(var(--foreground));
 }
@@ -599,14 +737,36 @@
 }
 /* Search stays quiet. */
 [id^="nd-sidebar"] button[data-search-full] {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 400;
   color: hsl(var(--muted-foreground));
 }
 [id^="nd-sidebar"] button[data-search-full] kbd {
-  border: 0;
-  border-radius: 7px;
-  background: var(--docs-kbd);
+  border: 1px solid hsl(var(--border));
+  border-radius: 6px;
+  background: transparent;
+  font-size: 11px;
+  line-height: 18px;
+}
+/*
+  The search dialog, as a dashboard dialog: the page's colour, a hairline
+  edge, the menus' shadow. Its parts are rows, divided by hairlines.
+*/
+[role="dialog"]:has(> div > input[placeholder]) {
+  border-color: hsl(var(--card-border));
+  border-radius: 16px;
+  background: hsl(var(--canvas));
+  box-shadow: var(--elev-2);
+}
+[role="dialog"]:has(> div > input[placeholder]) > * {
+  border-color: hsl(var(--divider));
+}
+[role="dialog"]:has(> div > input[placeholder]) input {
+  font-size: 15px;
+}
+/* The dimmed page behind a dialog: no blur. */
+div[data-state]:is(.fixed.inset-0) {
+  backdrop-filter: none;
 }
 /* The sidebar doesn't collapse, so its control for that state never shows. */
 [data-sidebar-panel] {
@@ -643,17 +803,20 @@
 
 /* API reference: the HTTP method beside a page's name in the sidebar. */
 .api-method {
+  /* The dashboard's Badge, in monospace, toned by method. */
+  display: inline-flex;
   flex-shrink: 0;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
   white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-size: 10.5px;
+  font-weight: 500;
   line-height: 1;
-  padding: 3px 5px;
-  border-radius: 5px;
   color: hsl(var(--muted-foreground));
-  background: hsl(var(--muted-foreground) / 0.12);
+  background: hsl(var(--secondary));
 }
 .api-method[data-method="get"] {
   color: hsl(var(--success));
@@ -729,24 +892,41 @@
 #nd-page[data-full="true"] {
   container-type: inline-size;
 }
+/* The response codes: a small switch, as the dashboard's segmented pill at 32px. */
+.api-op [role="tablist"] {
+  height: 32px;
+  padding: 2px;
+  border-radius: 9999px;
+  background: hsl(var(--foreground) / 0.05);
+}
+.api-op [role="tab"] {
+  height: 28px;
+  padding-inline: 10px;
+  border-radius: 9999px;
+}
+.api-op [role="tablist"] > [role="presentation"] {
+  border-radius: 9999px;
+  background: hsl(var(--card));
+  box-shadow: 0 0 0 1px hsl(var(--card-border));
+}
 .api-examples {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
+/* An example: one flat surface, its header a row above the code. */
 .api-card {
   overflow: hidden;
   border-radius: 12px;
-  border: 1px solid hsl(var(--card-border));
-  background: hsl(var(--docs-card));
-  box-shadow: var(--card-shadow);
+  border: 1px solid hsl(var(--frame-border));
+  background: hsl(var(--muted));
 }
 .api-card-header {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 42px;
-  padding: 6px 8px 6px 12px;
+  min-height: 44px;
+  padding: 5px 6px 5px 12px;
   border-bottom: 1px solid hsl(var(--divider));
   font-size: 13px;
 }
@@ -786,22 +966,26 @@
   color: hsl(var(--destructive));
   background: hsl(var(--destructive) / 0.14);
 }
+/* A small control: a 32px pill with a field's edge. */
 .api-card-select {
-  height: 28px;
-  max-width: 140px;
-  padding: 0 24px 0 8px;
-  border-radius: 8px;
-  border: 1px solid hsl(var(--docs-control-border));
-  background: hsl(var(--docs-control))
+  height: 32px;
+  max-width: 150px;
+  padding: 0 26px 0 12px;
+  border-radius: 9999px;
+  border: 1px solid hsl(var(--input));
+  background: transparent
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 256 256'%3E%3Cpath fill='%23888' d='M213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32z'/%3E%3C/svg%3E")
-    no-repeat right 8px center;
+    no-repeat right 10px center;
   appearance: none;
   font-size: 12px;
+  font-weight: 500;
   color: hsl(var(--foreground));
   cursor: pointer;
+  transition: border-color 150ms, background-color 150ms;
 }
 .api-card-select:hover {
   border-color: hsl(var(--input-hover));
+  background-color: hsl(var(--accent));
 }
 .api-card-select-start {
   max-width: none;
@@ -809,12 +993,12 @@
 }
 .api-card-icon-button {
   display: inline-flex;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: 9999px;
   color: hsl(var(--muted-foreground));
   transition: background-color 150ms, color 150ms;
 }
@@ -848,8 +1032,9 @@
 
 /*
   The architecture diagram (ArchitectureDiagram.tsx): one inline SVG, read
-  top to bottom, in monospace. Thin lines and rounded corners, an accent line
-  on top of the parts doing the work, filled boxes for the ways in. Every
+  top to bottom, in monospace. Its boxes are flat surfaces, as on the rest of
+  the site: one fill and a hairline. A blue line marks the parts doing the
+  work, and a lighter fill the ways in. Every
   colour is a theme token, so it follows the theme toggle. On a phone it keeps
   its size and scrolls sideways inside its own box.
 */
@@ -866,7 +1051,7 @@
   }
 }
 .arch-svg {
-  --arch-edge: hsl(var(--foreground) / 0.3);
+  --arch-edge: hsl(var(--card-border));
   --arch-wire: hsl(var(--foreground) / 0.42);
   --arch-frame: hsl(var(--foreground) / 0.24);
   display: block;
@@ -924,13 +1109,12 @@
 }
 
 .arch-box {
-  fill: hsl(var(--background));
+  fill: hsl(var(--muted));
   stroke: var(--arch-edge);
   stroke-width: 1;
 }
 .arch-box-tint {
-  fill: hsl(var(--primary) / 0.12);
-  stroke: hsl(var(--primary) / 0.45);
+  fill: hsl(var(--accent));
 }
 .arch-box-dashed {
   stroke-dasharray: 4 3;
@@ -952,15 +1136,13 @@
   stroke-dasharray: 5 5;
   shape-rendering: crispEdges;
 }
-/* A feature tag: a small pill under a box's lines. */
+/* A feature tag: a small neutral label under a box's lines. */
 .arch-tag {
-  fill: hsl(var(--primary) / 0.08);
-  stroke: hsl(var(--primary) / 0.35);
-  stroke-width: 1;
+  fill: hsl(var(--foreground) / 0.07);
 }
 .arch-tag-text {
   font-size: 11px;
-  fill: hsl(var(--foreground) / 0.85);
+  fill: hsl(var(--muted-foreground));
 }
 .arch-ground {
   fill: hsl(var(--background));
@@ -1003,4 +1185,151 @@
 .legal-page table {
   display: block;
   overflow-x: auto;
+}
+
+/*
+  On the hero's blue: white type, a white primary button with blue type, and
+  the surfaces a shade of the blue. The tokens are set here, so everything
+  inside follows without classes of its own.
+*/
+.on-blue {
+  --foreground: 0 0% 100%;
+  --muted-foreground: 220 100% 90%;
+  --primary: 0 0% 100%;
+  --primary-foreground: 225 85% 38%;
+  --input: 220 100% 82%;
+  --input-hover: 0 0% 100%;
+  --accent: 224 90% 62%;
+  --card: 226 82% 45%;
+  --secondary: 226 82% 45%;
+  --muted: 227 78% 36%;
+  --frame-border: 224 85% 58%;
+  --success: 150 80% 75%;
+  --divider: 223 78% 60%;
+  /* The feature icons' colours, lightened to read on blue. */
+  --icon-pink: hsl(330 100% 80%);
+  --icon-yellow: hsl(46 100% 66%);
+  --series-3: #ffa877;
+  color: hsl(var(--foreground));
+}
+/*
+  Under the hero's sky canvas: the same blues as a plain gradient, so the
+  hero is already blue before the canvas has painted.
+*/
+/*
+  The site's blue: one flat colour, behind the hero, the band at the top of
+  a page, the install panel and the footer.
+*/
+:root {
+  --sky: #1648e2;
+}
+.dark {
+  --sky: #0f2fb1;
+}
+.sky-under,
+.sky-band,
+.sky-panel,
+.sky-foot {
+  background: var(--sky);
+}
+/*
+  Lifted a little off the sky: a small soft shadow. For the hero's dashboard
+  picture, and for the page's sheet where it ends over the footer. Tinted
+  with the sky's blue on the light page, plain black on the dark one.
+*/
+.sky-lift {
+  box-shadow:
+    0 10px 24px -12px rgb(13 40 140 / 0.35),
+    0 1px 3px 0 rgb(13 40 140 / 0.12);
+}
+.dark .sky-lift {
+  box-shadow:
+    0 10px 24px -12px rgb(0 0 0 / 0.7),
+    0 1px 3px 0 rgb(0 0 0 / 0.4);
+}
+/*
+  What travels along a line of the hero's drawing (IsoDiagram): short
+  dashes, moving from the line's start to its end, or back.
+*/
+.iso-flow {
+  stroke-dasharray: 3 15;
+  animation: iso-flow 1.5s linear infinite;
+}
+.iso-flow-back {
+  animation-direction: reverse;
+}
+@keyframes iso-flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+/* The area that is your hardware changes shape between the two ways of running Pyo. */
+.iso-zone {
+  transition: opacity 0.3s ease;
+}
+/* A card of the drawing lifts a little under the pointer, and its note fades in. */
+.iso-card {
+  transition: transform 0.18s ease;
+}
+.iso-card-on {
+  transform: translateY(-3px);
+}
+.animate-tip-in {
+  animation: tip-in 0.14s ease-out both;
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iso-card {
+    transition: none;
+  }
+  .iso-card-on {
+    transform: none;
+  }
+  .animate-tip-in {
+    animation: none;
+  }
+}
+/* What the dashboard is doing comes in from below each time it changes. */
+.iso-action {
+  animation: iso-action 0.35s ease-out both;
+}
+@keyframes iso-action {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+/* A sandbox drops into place when it is made, and lifts away when its time is up. */
+.iso-sandbox {
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.iso-sandbox-off {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .iso-flow,
+  .iso-action {
+    animation: none;
+  }
+  .iso-sandbox {
+    transition: none;
+  }
+}
+/*
+  Under the footer's sky canvas, as .sky-under is for the hero: the blues
+  getting deeper to the bottom.
+*/
+/* A template's logo keeps its own colour, so on the blue its tile is white. */
+.on-blue [data-template-logo] {
+  background: #fff;
+}
+/* The headline's changing word, apart from the white around it. */
+.on-blue h1 .text-primary {
+  color: hsl(212 100% 86%);
 }

@@ -1,5 +1,8 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { ButtonLink } from "~/components/Button";
+import { site } from "~/config/site";
 import { Logo } from "~/components/Logo";
+import { PageSky } from "~/components/PageSky";
 import { Install } from "~/components/Sections";
 import { CompetitorMark, VersusTable } from "~/components/Versus";
 import { CHECKED, type Competitor, competitorBySlug } from "~/data/versus";
@@ -28,45 +31,44 @@ function VersusPage() {
   const c = competitorBySlug(Route.useLoaderData()) as Competitor;
   return (
     <main>
-      <section className="relative overflow-hidden">
-        <div aria-hidden className="dash-pattern absolute inset-0" />
-        <div
-          aria-hidden
-          className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background to-transparent"
-        />
-        <div className="relative mx-auto max-w-5xl animate-fade-up px-5 pb-10 pt-16 sm:pt-24">
-          <h1 className="flex flex-wrap items-center gap-x-[0.3em] gap-y-1 text-[36px] font-semibold leading-[1.1] tracking-tight text-foreground sm:text-[44px]">
-            <span className="inline-flex items-center gap-[0.25em]">
-              <Logo showName={false} markClassName="h-[0.85em] w-[0.85em]" />
-              Pyo
-            </span>{" "}
-            <span className="text-muted-foreground">vs</span>{" "}
-            <span className="inline-flex items-center gap-[0.25em]">
-              <CompetitorMark
-                c={c}
-                className="h-[0.85em] w-auto max-w-[1.2em]"
-                fallback={false}
-              />
-              {c.name}
-            </span>
-          </h1>
-          <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-muted-foreground">
-            {c.subtitle}
+      <PageSky>
+        <h1 className="flex flex-wrap items-center gap-x-[0.3em] gap-y-1 text-[36px] font-semibold leading-[1.1] tracking-tight text-foreground sm:text-[44px]">
+          <span className="inline-flex items-center gap-[0.25em]">
+            <Logo showName={false} markClassName="h-[0.85em] w-[0.85em]" />
+            Pyo
+          </span>{" "}
+          <span className="text-muted-foreground">vs</span>{" "}
+          <span className="inline-flex items-center gap-[0.25em]">
+            <CompetitorMark
+              c={c}
+              className="h-[0.85em] w-auto max-w-[1.2em]"
+              fallback={false}
+            />
+            {c.name}
+          </span>
+        </h1>
+        <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-muted-foreground">
+          {c.subtitle}
+        </p>
+        {c.imports ? (
+          <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">
+            Moving from {c.name}? Pyo imports your projects, services and
+            databases.{" "}
+            <a
+              href="/docs/import-platforms"
+              className="font-medium text-foreground/85 underline underline-offset-4 hover:text-foreground"
+            >
+              See how
+            </a>
           </p>
-          {c.imports ? (
-            <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">
-              Moving from {c.name}? Pyo imports your projects, services and
-              databases.{" "}
-              <a
-                href="/docs/import-platforms"
-                className="font-medium text-foreground/85 underline underline-offset-4 hover:text-foreground"
-              >
-                See how
-              </a>
-            </p>
-          ) : null}
+        ) : null}
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <ButtonLink href="#install">Deploy now</ButtonLink>
+          <ButtonLink href={site.demoUrl} variant="secondary">
+            Live demo
+          </ButtonLink>
         </div>
-      </section>
+      </PageSky>
 
       <section className="mx-auto max-w-5xl px-5">
         <VersusTable c={c} />

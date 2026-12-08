@@ -62,7 +62,7 @@ function Box({
   w: number;
   title: string;
   lines?: readonly string[];
-  /** What it does best, as small pills under the lines. */
+  /** What it does best, as small labels under the lines. */
   tags?: readonly string[];
   /** A 2px accent line on top: one of the parts doing the work. */
   accent?: boolean;
@@ -109,7 +109,7 @@ function Box({
           const tw = tagW(t);
           const el = (
             <g key={t}>
-              <rect className="arch-tag" x={tx} y={ty} width={tw} height={TAG_H} rx={TAG_H / 2} />
+              <rect className="arch-tag" x={tx} y={ty} width={tw} height={TAG_H} rx={6} />
               <text className="arch-tag-text" x={tx + tw / 2} y={ty + 14}>
                 {t}
               </text>
@@ -366,7 +366,7 @@ function Diagram() {
         accent
         stack={2}
       />
-      <Box x={70} y={780} w={240} title="Pyo agent" lines={["one on each cluster", "connects out to Pyo", "nothing connects in"]} accent />
+      <Box x={70} y={780} w={240} title="Pyo agent" lines={["one on each cluster", "connects out to Pyo", "no ports to open"]} accent />
       <Box x={410} y={789} w={220} title="log collector" lines={["on each server", "sends request logs"]} stack={2} />
 
       {/* Backups. */}
@@ -474,8 +474,8 @@ export function ArchitectureDiagram() {
         backup, read replicas and import. Builds turn your code into an image
         on every Git push, from a Dockerfile or with zero config, on one of
         your servers or a build server, and send it to Pyo's registry. The Pyo
-        agent, one on each cluster, connects out to Pyo, so nothing connects
-        in. Pyo sends it commands, and gets back status, logs and metrics. A
+        agent, one on each cluster, connects out to Pyo, so you don't have to
+        open a port for it. Pyo sends it commands, and gets back status, logs and metrics. A
         log collector on each server sends request logs to Pyo. Files and
         databases are backed up to the built-in store or your own S3 bucket:
         files encrypted, Postgres and MySQL to a point in time, key-value

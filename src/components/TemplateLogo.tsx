@@ -67,7 +67,8 @@ export function TemplateLogo({
   return (
     <span
       aria-hidden
-      className={`flex shrink-0 items-center justify-center rounded-md border border-border bg-muted/60 text-foreground/85 ${size === "sm" ? "h-6 w-6" : "h-10 w-10"}`}
+      data-template-logo
+      className={`flex shrink-0 items-center justify-center bg-accent text-foreground/85 ${size === "sm" ? "h-6 w-6 rounded-md" : "h-10 w-10 rounded-lg"}`}
     >
       {template.logo ? (
         <BrandMark logo={template.logo} size={px} />

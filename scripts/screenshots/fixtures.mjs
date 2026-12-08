@@ -276,7 +276,22 @@ export const state = {
   deployments,
   volumes: [],
   activity: [],
-  builders: [],
+  // One builder, ready, so the deploy page can build from Git.
+  builders: [
+    {
+      id: "bld_prod",
+      teamId: TEAM,
+      name: "builder",
+      kind: "cluster",
+      clusterId: clusters[0].id,
+      server: servers[0].name,
+      status: "ready",
+      statusMessage: null,
+      info: { cpus: 4, memoryGi: 8, busyWith: null },
+      createdAt: now - 120 * DAY,
+      lastSeenAt: now - 20_000,
+    },
+  ],
   integrations: [],
   agentApiUrl: "https://pyo.acme.example",
   email: null,
@@ -289,7 +304,8 @@ export const state = {
   controlBackup: null,
   teamBackups: [],
   registryLogins: [],
-  observabilitySettings: { ipMode: "none" },
+  // On, as on a server with room for it: the analytics page shows its charts.
+  observabilitySettings: { enabled: true, ipMode: "none" },
   certificates: [],
   registries: [],
   updates: null,
@@ -474,7 +490,8 @@ Object.assign(analytics.summary, {
     ["GitHub", 0.09],
     ["Newsletter", 0.08],
     ["Bing", 0.06],
-  ].map(([source, s]) => ({ source, visitors: Math.round(v * s) })),
+  // The dashboard lists page views per source.
+  ].map(([source, s]) => ({ source, visitors: Math.round(v * s), views: Math.round(analytics.summary.pageviews * s) })),
   countries: [
     ["US", "United States", 0.34],
     ["DE", "Germany", 0.19],
@@ -767,8 +784,12 @@ export function traffic(serviceId) {
   let s4 = 11;
   const r = () => ((s4 = (s4 * 1664525 + 1013904223) % 4294967296) / 4294967296);
   const cluster = clusters.find((c) => c.id === svc.clusterId);
-  const on = servers.filter((n) => n.clusterId === svc.clusterId);
-  const replicas = svc.runtime.replicas.map((r) => ({ name: r.name, server: r.server, ready: r.ready }));
+  const all = servers.filter((n) => n.clusterId === svc.clusterId);
+  // The site's picture of a service is the plain case: one entry server
+  // sending to three replicas. So that service is shown on one server.
+  const plain = serviceId === "svc_storefront_web";
+  const on = plain ? all.slice(0, 1) : all;
+  const replicas = svc.runtime.replicas.map((r) => ({ name: r.name, server: plain ? on[0].name : r.server, ready: r.ready }));
   const regionOf = (name) => on.find((n) => n.name === name)?.location ?? "";
   // The domains point at the servers that run a replica.
   const pointed = new Set(replicas.map((r) => r.server));

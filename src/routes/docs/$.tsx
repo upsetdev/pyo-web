@@ -162,8 +162,10 @@ function Content({ path, url }: { path: string; url: string }) {
         footer: <EditPage href={sourceUrl} className="mb-3 mt-2" />,
       }}
     >
-      <DocsTitle className="text-[28px]">{page.title}</DocsTitle>
-      <DocsDescription className="mb-2 text-[18px]">
+      <DocsTitle className="text-[24px] font-semibold leading-tight tracking-tight">
+        {page.title}
+      </DocsTitle>
+      <DocsDescription className="mb-2 text-[15px] leading-relaxed">
         {page.description}
       </DocsDescription>
       <PageActions
@@ -199,7 +201,9 @@ function Page() {
       nav={{
         url: "/docs",
         children: (
-          <div className="ms-auto flex items-center gap-1.5">
+          // At the right, beside the bar's own buttons. The padding keeps the
+          // address off "Docs" when the bar has no room to spare.
+          <div className="flex items-center justify-end gap-1.5 ps-3">
             <PyoAddressMenu className="md:hidden" max={14} />
             <DocsMenu />
           </div>
