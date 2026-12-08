@@ -29,7 +29,7 @@ export function ScreenFrame({
 }) {
   return (
     <div
-      className={`overflow-hidden rounded-2xl border border-foreground/10 bg-card shadow-[0_24px_80px_-24px_rgb(0_0_0/0.35)] ${className}`}
+      className={`overflow-hidden rounded-2xl border border-foreground/10 bg-card ${className}`}
     >
       {children}
     </div>
