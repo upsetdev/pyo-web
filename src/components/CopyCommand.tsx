@@ -32,3 +32,38 @@ export function CopyCommand({ command }: { command: string }) {
     </div>
   );
 }
+
+/** A shell command as one pill, in the page's type colour. A click anywhere on it copies it. */
+export function CommandPill({ command }: { command: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(command);
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+    setTimeout(() => setState("idle"), 1600);
+  };
+  return (
+    <button
+      type="button"
+      onClick={() => void copy()}
+      aria-label={`Copy the command: ${command}`}
+      title={state === "failed" ? "Copying didn't work in this browser. Select the command instead." : undefined}
+      className="inline-flex h-11 max-w-full items-center gap-3 rounded-full bg-foreground pl-5 pr-4 font-mono text-[14px] font-medium text-background transition-opacity hover:opacity-90 active:opacity-80"
+    >
+      <span className="min-w-0 truncate">
+        <span aria-hidden className="select-none opacity-50">
+          ${" "}
+        </span>
+        {command}
+      </span>
+      {state === "copied" ? (
+        <CheckIcon size={16} weight="bold" className="shrink-0" />
+      ) : (
+        <CopyIcon size={16} className="shrink-0 opacity-60" />
+      )}
+    </button>
+  );
+}

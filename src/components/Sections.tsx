@@ -3,37 +3,24 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { site } from "~/config/site";
 import { COMPETITORS } from "~/data/versus";
-import { CopyCommand } from "./CopyCommand";
+import { CommandPill } from "./CopyCommand";
 import { GithubIcon } from "./GithubIcon";
 import { XLogoIcon } from "./XLogoIcon";
 import { Logo } from "./Logo";
 import { AgentPill } from "./AgentPill";
-import { InstallDrawing } from "./PageDiagrams";
 import { FooterMark } from "./FooterMark";
 
-/** The call to install, in a panel of the site's blue. */
+/** The call to install: one line, the command to copy, and the prompt for a coding agent. */
 export function Install() {
   return (
     <section id="install" className="scroll-mt-14 px-5 pt-28 sm:pt-40">
-      {/* Corners in step with the page's round bottom, just under it (routes/__root.tsx). */}
-      <div className="on-blue relative isolate mx-auto max-w-6xl overflow-hidden rounded-[24px] px-6 py-16 text-center sm:rounded-[40px] sm:py-20">
-        <div aria-hidden className="sky-panel absolute inset-0 -z-10" />
-        <div className="mx-auto flex max-w-2xl flex-col items-center">
-          <InstallDrawing />
-          <h2 className="max-w-md text-balance text-[30px] font-semibold leading-tight tracking-[-0.02em] sm:text-[40px]">
-            Get Pyo running on your server
-          </h2>
-          <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
-            Run Pyo on any machine, from your laptop or VPS to a dedicated
-            server or homelab.
-          </p>
-          <div className="mt-8 w-full max-w-md">
-            <CopyCommand command={site.setupCommand} />
-          </div>
-          {/* Or let a coding agent do it. */}
-          <div className="mt-5">
-            <AgentPill />
-          </div>
+      <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
+        <h2 className="text-balance text-[34px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[52px]">
+          Get Pyo running on your server
+        </h2>
+        <div className="mt-8 flex max-w-full flex-col items-center gap-3 min-[820px]:flex-row">
+          <CommandPill command={site.setupCommand} />
+          <AgentPill />
         </div>
       </div>
     </section>
