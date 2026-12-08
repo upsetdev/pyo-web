@@ -1,16 +1,8 @@
 import { ThemeSwitch } from "./ThemeToggle";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import {
-  ArrowsClockwiseIcon,
-  HeartbeatIcon,
-  ShieldCheckIcon,
-  StackIcon,
-  type Icon,
-} from "@phosphor-icons/react";
 import { site } from "~/config/site";
 import { COMPETITORS } from "~/data/versus";
-import { IconTile, iconColor } from "./Features";
 import { CopyCommand } from "./CopyCommand";
 import { GithubIcon } from "./GithubIcon";
 import { XLogoIcon } from "./XLogoIcon";
@@ -18,59 +10,6 @@ import { Logo } from "./Logo";
 import { AgentPill } from "./AgentPill";
 import { InstallDrawing } from "./PageDiagrams";
 import { FooterMark } from "./FooterMark";
-
-const PRODUCTION: [Icon, string, string][] = [
-  [
-    ArrowsClockwiseIcon,
-    "Deploys without downtime",
-    "Set 2 replicas to avoid downtime during deploys.",
-  ],
-  [
-    HeartbeatIcon,
-    "Self-healing",
-    "Crashed containers restart on their own, and stateless services move to a healthy server if one goes down.",
-  ],
-  [
-    StackIcon,
-    "Room to scale",
-    "Run as many replicas as your servers fit, or let Pyo add and remove them as CPU and memory use change.",
-  ],
-  [
-    ShieldCheckIcon,
-    "Isolation by default",
-    "Projects are kept apart, secrets are encrypted, and a firewall decides who gets in.",
-  ],
-];
-
-export function Production() {
-  return (
-    <section id="production" className="scroll-mt-14">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-24 sm:pt-32 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-14">
-        <div>
-          <h2 className="text-balance text-[30px] font-semibold leading-tight tracking-[-0.02em] sm:text-[40px]">
-            Built for production
-          </h2>
-          <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
-            The safeguards production needs, on servers you own.
-          </p>
-        </div>
-        <ul className="list-rows overflow-hidden rounded-xl border border-frame-border bg-muted">
-          {PRODUCTION.map(([ItemIcon, title, body], i) => (
-            <li key={title} className="flex gap-4 p-5">
-              <IconTile icon={ItemIcon} color={iconColor(i)} />
-              <div>
-                <h3 className="text-[15px] font-semibold">{title}</h3>
-                <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">
-                  {body}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
 
 /** The call to install, in a panel of the site's blue. */
 export function Install() {
