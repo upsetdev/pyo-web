@@ -11,6 +11,7 @@ import {
 import { Install } from "~/components/Sections";
 import { StackLogos } from "~/components/StackLogos";
 import { Tour } from "~/components/Tour";
+import { TourFour, TourScreens, TourSide } from "~/components/tour/TourVariants";
 import { site } from "~/config/site";
 import { seo } from "~/lib/seo";
 
@@ -44,19 +45,27 @@ export const Route = createFileRoute("/")({
       { type: "application/ld+json", children: JSON.stringify(STRUCTURED_DATA) },
     ],
   }),
-  validateSearch: (search: Record<string, unknown>): { hero?: number; features?: number } => ({
+  validateSearch: (search: Record<string, unknown>): { hero?: number; tour?: number; features?: number } => ({
     ...(search.hero == null ? {} : { hero: Number(search.hero) }),
+    ...(search.tour == null ? {} : { tour: Number(search.tour) }),
     ...(search.features == null ? {} : { features: Number(search.features) }),
   }),
   component: Home,
 });
 
-// Review only: the hero variants, picked with ?hero=1 or 4, and the feature
-// list's, with ?features=1, 2 or 3. 0 is the current one.
+// Review only: the hero variants, picked with ?hero=1 or 4, the dashboard
+// tour's, with ?tour=1, 2 or 3, and the feature list's, with ?features=1, 2
+// or 3. 0 is the current one.
 const VARIANTS = [
   { id: 1, name: "Flow", Hero: HeroFlow },
   { id: 4, name: "Tabs", Hero: HeroTabs },
   { id: 0, name: "Current", Hero },
+];
+const TOURS = [
+  { id: 1, name: "Screens", Tour: TourScreens },
+  { id: 2, name: "Side", Tour: TourSide },
+  { id: 3, name: "Four", Tour: TourFour },
+  { id: 0, name: "Current", Tour },
 ];
 const FEATURES = [
   { id: 1, name: "Ask", Features: FeaturesAsk },
@@ -69,27 +78,42 @@ const PICK =
   "h-8 whitespace-nowrap rounded-full px-3 text-[12px] font-medium leading-8 transition-colors";
 
 function Home() {
-  const { hero = 1, features = 1 } = Route.useSearch();
+  const { hero = 1, tour = 1, features = 1 } = Route.useSearch();
+  const walk = TOURS.find((v) => v.id === tour) ?? TOURS[0];
   const active = VARIANTS.find((v) => v.id === hero) ?? VARIANTS[0];
   const list = FEATURES.find((v) => v.id === features) ?? FEATURES[0];
   return (
     <main>
-      <active.Hero key={active.id} />
+      <active.Hero key={`hero-${active.id}`} />
       <StackLogos />
       <nav
         aria-label="Variants"
-        className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full border border-card-border bg-popover p-1 shadow-pop"
+        className="fixed bottom-4 left-1/2 z-50 flex max-w-[calc(100vw-16px)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border border-card-border bg-popover p-1 shadow-pop [scrollbar-width:none]"
       >
         <span className="pl-2 pr-1 text-[11px] text-muted-foreground max-sm:hidden">Hero</span>
         {VARIANTS.map((v) => (
           <Link
             key={v.id}
             to="/"
-            search={{ hero: v.id, features: list.id }}
+            search={{ hero: v.id, tour: walk.id, features: list.id }}
             className={`${PICK} ${v.id === active.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
           >
             {v.id === 0 ? "Now" : v.id}
-            {v.id === 0 ? null : <span className="max-sm:hidden"> · {v.name}</span>}
+            {v.id === 0 ? null : <span className="max-md:hidden"> · {v.name}</span>}
+          </Link>
+        ))}
+        <span aria-hidden className="mx-1 h-5 w-px bg-border" />
+        <span className="pr-1 text-[11px] text-muted-foreground max-sm:hidden">Tour</span>
+        {TOURS.map((v) => (
+          <Link
+            key={v.id}
+            to="/"
+            search={{ hero: active.id, tour: v.id, features: list.id }}
+            hash="screenshots"
+            className={`${PICK} ${v.id === walk.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            {v.id === 0 ? "Now" : v.id}
+            {v.id === 0 ? null : <span className="max-md:hidden"> · {v.name}</span>}
           </Link>
         ))}
         <span aria-hidden className="mx-1 h-5 w-px bg-border" />
@@ -98,17 +122,17 @@ function Home() {
           <Link
             key={v.id}
             to="/"
-            search={{ hero: active.id, features: v.id }}
+            search={{ hero: active.id, tour: walk.id, features: v.id }}
             hash="features"
             className={`${PICK} ${v.id === list.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
           >
             {v.id === 0 ? "Now" : v.id}
-            {v.id === 0 ? null : <span className="max-sm:hidden"> · {v.name}</span>}
+            {v.id === 0 ? null : <span className="max-md:hidden"> · {v.name}</span>}
           </Link>
         ))}
       </nav>
-      <Tour />
-      <list.Features key={list.id} />
+      <walk.Tour key={`tour-${walk.id}`} />
+      <list.Features key={`features-${list.id}`} />
       <Install />
     </main>
   );
