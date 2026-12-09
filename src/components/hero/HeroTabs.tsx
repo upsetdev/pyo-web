@@ -91,15 +91,12 @@ const each = (n: number, ms: number, s: (i: number) => Partial<State>): Step[] =
 
 type Section = {
   label: string;
-  /** What the tab shows, in a line. */
-  line: string;
   steps: Step[];
 };
 
 const SECTIONS: Section[] = [
   {
     label: "Ship",
-    line: "Push code. Get a live site with HTTPS.",
     steps: [
       { t: "set", s: { ...START } },
       { t: "wait", ms: 800 },
@@ -132,7 +129,6 @@ const SECTIONS: Section[] = [
   },
   {
     label: "Protect",
-    line: "A firewall stops attacks before they reach your app.",
     steps: [
       { t: "set", s: { visit: false } },
       { t: "wait", ms: 900 },
@@ -152,7 +148,6 @@ const SECTIONS: Section[] = [
   },
   {
     label: "Automate",
-    line: "AI agents test code in sandboxes beside your data.",
     steps: [
       { t: "wait", ms: 900 },
       { t: "move", to: "nav-sandboxes", from: [640, 460] },
@@ -325,11 +320,6 @@ export function HeroTabs() {
                     className={`mt-4 block text-[14px] font-medium transition-colors duration-300 sm:text-[15px] ${on ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}
                   >
                     {s.label}
-                  </span>
-                  <span
-                    className={`mt-1 hidden text-pretty text-[14px] leading-relaxed transition-colors duration-300 sm:block ${on ? "text-muted-foreground" : "text-muted-foreground/60 group-hover:text-muted-foreground"}`}
-                  >
-                    {s.line}
                   </span>
                 </button>
               );
