@@ -89,9 +89,17 @@ const each = (n: number, ms: number, s: (i: number) => Partial<State>): Step[] =
     { t: "wait", ms } as Step,
   ]).flat();
 
-const SECTIONS: { label: string; steps: Step[] }[] = [
+type Section = {
+  label: string;
+  /** What the tab shows, in a line. */
+  line: string;
+  steps: Step[];
+};
+
+const SECTIONS: Section[] = [
   {
     label: "Ship",
+    line: "Push code. Get a live site with HTTPS.",
     steps: [
       { t: "set", s: { ...START } },
       { t: "wait", ms: 800 },
@@ -124,6 +132,7 @@ const SECTIONS: { label: string; steps: Step[] }[] = [
   },
   {
     label: "Protect",
+    line: "A firewall stops attacks before they reach your app.",
     steps: [
       { t: "set", s: { visit: false } },
       { t: "wait", ms: 900 },
@@ -143,6 +152,7 @@ const SECTIONS: { label: string; steps: Step[] }[] = [
   },
   {
     label: "Automate",
+    line: "AI agents test code in sandboxes beside your data.",
     steps: [
       { t: "wait", ms: 900 },
       { t: "move", to: "nav-sandboxes", from: [640, 460] },
@@ -286,37 +296,49 @@ export function HeroTabs() {
         <HeroCopy />
 
         <div className="mt-14 animate-fade-up [animation-delay:120ms]">
-          <div className="grid grid-cols-3 border-y border-frame-border">
-            {SECTIONS.map((s, i) => (
-              <button
-                key={s.label}
-                type="button"
-                aria-pressed={i === section}
-                onClick={() => pick(i)}
-                className={`relative flex h-11 items-center gap-3 px-3 text-left font-mono text-[11px] uppercase tracking-[0.06em] transition-colors hover:bg-accent sm:px-5 sm:text-[12px] [&:not(:first-child)]:border-l [&:not(:first-child)]:border-frame-border ${i === section ? "text-foreground" : "text-muted-foreground"}`}
-              >
-                <span className="text-foreground">{String(i + 1).padStart(2, "0")}</span>
-                {s.label}
-                {i === section ? (
-                  <span aria-hidden className="absolute inset-x-0 -bottom-px h-0.5 bg-primary/15">
-                    <span
-                      key={lap}
-                      className="block size-full origin-left bg-primary"
-                      style={
-                        reduced
-                          ? undefined
-                          : { animation: `hero-progress ${length(s.steps)}ms linear both` }
-                      }
-                    />
+          <div className="grid grid-cols-3 gap-4 sm:gap-8">
+            {SECTIONS.map((s, i) => {
+              const on = i === section;
+              return (
+                <button
+                  key={s.label}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => pick(i)}
+                  className="group text-left"
+                >
+                  {/* The rule fills while its tab plays. */}
+                  <span aria-hidden className="block h-0.5 overflow-hidden rounded-full bg-border">
+                    {on ? (
+                      <span
+                        key={lap}
+                        className="block size-full origin-left bg-foreground"
+                        style={
+                          reduced
+                            ? undefined
+                            : { animation: `hero-progress ${length(s.steps)}ms linear both` }
+                        }
+                      />
+                    ) : null}
                   </span>
-                ) : null}
-              </button>
-            ))}
+                  <span
+                    className={`mt-4 block text-[14px] font-medium transition-colors duration-300 sm:text-[15px] ${on ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}
+                  >
+                    {s.label}
+                  </span>
+                  <span
+                    className={`mt-1 hidden text-pretty text-[14px] leading-relaxed transition-colors duration-300 sm:block ${on ? "text-muted-foreground" : "text-muted-foreground/60 group-hover:text-muted-foreground"}`}
+                  >
+                    {s.line}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           <div
             ref={frame}
-            className="relative mt-6 w-full overflow-hidden"
+            className="relative mt-8 w-full overflow-hidden"
             style={{ aspectRatio: `${W} / ${H}` }}
           >
             <div
