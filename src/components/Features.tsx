@@ -300,7 +300,7 @@ function FeatureName({
 }) {
   const name = (
     <>
-      <ItemIcon size={16} className={`mt-0.5 shrink-0 ${color}`} />
+      <ItemIcon size={16} className={`shrink-0 ${color}`} />
       <span>
         {title}
         {page ? (
@@ -312,7 +312,7 @@ function FeatureName({
       </span>
     </>
   );
-  const row = "flex items-start gap-2.5 text-[14px] leading-snug text-foreground/90";
+  const row = "flex items-center gap-2.5 whitespace-nowrap text-[14px] text-foreground/90";
   return page ? (
     <Link to={page} className={`group/name ${row} transition-colors hover:text-foreground`}>
       {name}
@@ -349,7 +349,7 @@ export function Features() {
                   {group.body}
                 </p>
               </div>
-              <ul className="grid grid-cols-2 gap-x-6 gap-y-3 lg:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
                 {group.items.map(([ItemIcon, title, page], i) => (
                   <li key={title}>
                     <FeatureName
