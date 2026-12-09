@@ -68,14 +68,30 @@ export function AskAI({ compact = false, about }: { compact?: boolean; about?: s
           Ask {a.name}
         </a>
       ))}
-      <button
-        type="button"
-        onClick={() => void copy()}
-        className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-      >
-        {copied ? <CheckIcon size={15} className="text-success" /> : <CopyIcon size={15} />}
-        {copied ? "Copied" : "Copy prompt"}
-      </button>
+      {/* As "Copy prompt for your agent" in Indiwtf's settings: hovering or
+          focusing it shows the prompt, so the page doesn't have to. */}
+      <span className="group/copy relative inline-flex">
+        <button
+          type="button"
+          onClick={() => void copy()}
+          aria-describedby={`${id}-prompt`}
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-input bg-card px-5 text-[14px] font-medium text-foreground transition-colors hover:border-input-hover hover:bg-accent"
+        >
+          {copied ? <CheckIcon size={15} weight="bold" className="text-success" /> : <CopyIcon size={15} />}
+          <span aria-live="polite">{copied ? "Prompt copied" : "Copy prompt for your agent"}</span>
+        </button>
+        {/* The pt-2 gap is part of the hover area, so the pointer can move
+            from the button into the tooltip to scroll it. */}
+        <span className="invisible absolute left-0 top-full z-50 w-[28rem] max-w-[calc(100vw-5rem)] pt-2 opacity-0 transition-opacity duration-150 group-focus-within/copy:visible group-focus-within/copy:opacity-100 group-hover/copy:visible group-hover/copy:opacity-100 sm:left-auto sm:right-0">
+          <span
+            id={`${id}-prompt`}
+            role="tooltip"
+            className="block max-h-56 overflow-y-auto whitespace-pre-wrap rounded-xl border border-card-border bg-card p-3 text-left font-mono text-[11.5px] leading-5 text-muted-foreground shadow-pop"
+          >
+            {text}
+          </span>
+        </span>
+      </span>
     </div>
   );
 
@@ -96,11 +112,7 @@ export function AskAI({ compact = false, about }: { compact?: boolean; about?: s
         What do you run today?
       </label>
       <div className="mt-2.5">{field}</div>
-      <p className="mt-4 text-[12px] font-medium text-muted-foreground">The prompt</p>
-      <pre className="mt-2 whitespace-pre-wrap rounded-xl bg-foreground/[0.04] p-4 font-mono text-[12.5px] leading-relaxed text-foreground/85">
-        {text}
-      </pre>
-      <div className="mt-5">{buttons}</div>
+      <div className="mt-4">{buttons}</div>
     </div>
   );
 }
