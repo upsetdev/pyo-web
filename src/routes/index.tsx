@@ -1,9 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Features } from "~/components/Features";
 import { Hero } from "~/components/Hero";
-import { HeroDemo } from "~/components/hero/HeroDemo";
 import { HeroFlow } from "~/components/hero/HeroFlow";
-import { HeroStack } from "~/components/hero/HeroStack";
 import { HeroTabs } from "~/components/hero/HeroTabs";
 import { Install } from "~/components/Sections";
 import { Tour } from "~/components/Tour";
@@ -45,11 +43,9 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-// Review only: the hero variants, picked with ?hero=1 to 4.
+// Review only: the hero variants, picked with ?hero=1 or 4.
 const VARIANTS = [
   { id: 1, name: "Flow", Hero: HeroFlow },
-  { id: 2, name: "Demo", Hero: HeroDemo },
-  { id: 3, name: "One server", Hero: HeroStack },
   { id: 4, name: "Tabs", Hero: HeroTabs },
   { id: 0, name: "Current", Hero },
 ];

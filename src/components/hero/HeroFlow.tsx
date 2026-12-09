@@ -22,7 +22,7 @@ import { BrowserBar, HeroCopy, MiniSite, useSteps } from "./shared";
 const STEPS = [1000, 900, 1300, 900, 900, 3600] as const;
 
 export function HeroFlow() {
-  const [step] = useSteps(STEPS);
+  const step = useSteps(STEPS);
   const live = step >= 5;
   return (
     <section>

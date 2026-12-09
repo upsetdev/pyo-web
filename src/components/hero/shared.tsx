@@ -5,27 +5,18 @@ import { ButtonLink, RouteButton } from "../Button";
 // What every hero variant shares: the headline, the line under it, the
 // buttons, and a step timer for the picture.
 
-export function HeroCopy({ align = "center" }: { align?: "center" | "left" }) {
-  const left = align === "left";
+export function HeroCopy() {
   return (
-    <div
-      className={`flex animate-fade-up flex-col ${left ? "items-start text-left" : "mx-auto max-w-4xl items-center text-center"}`}
-    >
+    <div className="mx-auto flex max-w-4xl animate-fade-up flex-col items-center text-center">
       {/* The headline and line from main's Hero, word for word. */}
-      <h1
-        className={`font-semibold leading-[1.22] tracking-[-0.03em] ${left ? "text-[31px] max-[384px]:text-[29px] max-[370px]:text-[27px] max-[340px]:text-[25px] sm:text-[44px] lg:text-[42px] xl:text-[50px]" : "text-[31px] max-[384px]:text-[29px] max-[370px]:text-[27px] max-[340px]:text-[25px] sm:text-[48px] md:text-[60px]"}`}
-      >
+      <h1 className="text-[31px] font-semibold leading-[1.22] tracking-[-0.03em] max-[384px]:text-[29px] max-[370px]:text-[27px] max-[340px]:text-[25px] sm:text-[48px] md:text-[60px]">
         Agentic infra <br />
         on hardware you control
       </h1>
-      <p
-        className={`mt-5 text-[16px] leading-relaxed text-muted-foreground max-sm:text-foreground/90 sm:text-[18px] ${left ? "max-w-lg" : "max-w-2xl text-balance"}`}
-      >
+      <p className="mt-5 max-w-2xl text-balance text-[16px] leading-relaxed text-muted-foreground max-sm:text-foreground/90 sm:text-[18px]">
         Stop paying premiums for cloud platforms.
       </p>
-      <div
-        className={`mt-8 flex flex-wrap items-center gap-3 ${left ? "" : "justify-center"}`}
-      >
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <RouteButton to="/" hash="install">
           Deploy now
         </RouteButton>
@@ -41,21 +32,20 @@ export function HeroCopy({ align = "center" }: { align?: "center" | "left" }) {
  * Steps through the picture's stages and starts over, each held for its
  * duration in ms. With reduced motion it holds the last, finished stage.
  */
-export function useSteps(durations: readonly number[], run = true) {
+export function useSteps(durations: readonly number[]) {
   const [step, setStep] = useState(0);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setStep(durations.length - 1);
       return;
     }
-    if (!run) return;
     const timer = setTimeout(
       () => setStep((s) => (s + 1) % durations.length),
       durations[step],
     );
     return () => clearTimeout(timer);
-  }, [step, run, durations]);
-  return [step, setStep] as const;
+  }, [step, durations]);
+  return step;
 }
 
 /** A browser window's top bar, with the address. */
