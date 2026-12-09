@@ -1,121 +1,284 @@
-import { CheckIcon } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import {
+  ChartBarIcon,
+  CheckIcon,
+  CubeIcon,
+  DatabaseIcon,
+  GitBranchIcon,
+  HardDrivesIcon,
+  RobotIcon,
+  RocketLaunchIcon,
+  ShieldCheckIcon,
+  SquaresFourIcon,
+  type Icon,
+} from "@phosphor-icons/react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { GithubIcon } from "../GithubIcon";
 import { Logo } from "../Logo";
-import { HeroCopy } from "./shared";
+import { BrowserBar, HeroCopy, MiniSite } from "./shared";
 
-// Variant 4: what Pyo does, one tab at a time. Each tab plays a short setup
-// in a Pyo window: three steps, the log of the last one, and what it made.
-// The tabs move on by themselves until someone picks one.
+// Variant 4: Pyo at work, played by a cursor. Three tabs each run a short
+// script on a drawing of the dashboard: the cursor moves to a part, clicks it,
+// and the screen changes. The active tab's bar fills over its script. Picking
+// a tab plays it from its start, and after the last it starts over.
+//
+// The drawing has a fixed size and scales to the page's width, so the cursor
+// can aim at parts by their data-demo name.
 
-type Play = {
-  tab: string;
-  steps: [string, string, string];
-  log: string[];
-  name: string;
-  /** While the log runs, then once it's done. */
-  status: [string, string];
-  action: string;
+const W = 1040;
+const H = 600;
+/** A cursor move and a click, in ms. */
+const MOVE = 600;
+const CLICK = 260;
+
+type Page = "new" | "deploying" | "firewall" | "agent";
+
+type State = {
+  page: Page;
+  repo: boolean;
+  db: boolean;
+  /** Build log lines shown. */
+  log: number;
+  dbReady: boolean;
+  https: boolean;
+  live: boolean;
+  visit: boolean;
+  waf: boolean;
+  /** Requests shown on the firewall page. */
+  reqs: number;
+  /** Agent lines shown after the first. */
+  agent: number;
+  preview: boolean;
 };
 
-const PLAYS: Play[] = [
+const START: State = {
+  page: "new",
+  repo: false,
+  db: false,
+  log: 0,
+  dbReady: false,
+  https: false,
+  live: false,
+  visit: false,
+  waf: false,
+  reqs: 0,
+  agent: 0,
+  preview: false,
+};
+
+type Step =
+  | { t: "wait"; ms: number }
+  | { t: "set"; s: Partial<State> }
+  | { t: "move"; to: string; from?: [number, number]; ms?: number }
+  | { t: "click" }
+  | { t: "hide" };
+
+const BUILD_LOG = [
+  "Cloning acme/shop at a1b2c3d",
+  "Found a Dockerfile",
+  "RUN npm ci",
+  "RUN npm run build",
+  "Image built in 41 s",
+  "Starting 2 replicas on server-1",
+  "Health check passed",
+];
+
+/** Set something, then wait: one line of a log at a time. */
+const each = (n: number, ms: number, s: (i: number) => Partial<State>): Step[] =>
+  Array.from({ length: n }, (_, i) => [
+    { t: "set", s: s(i + 1) } as Step,
+    { t: "wait", ms } as Step,
+  ]).flat();
+
+const SECTIONS: { label: string; steps: Step[] }[] = [
   {
-    tab: "Deploy",
-    steps: ["Connect GitHub", "Pick a repository", "Deploy shop"],
-    log: [
-      "Cloning acme/shop at a1b2c3d",
-      "Found a Dockerfile",
-      "Building the image",
-      "RUN npm run build",
-      "Starting 2 replicas",
-      "Health check passed",
-      "Certificate issued for shop.example.com",
+    label: "Ship",
+    steps: [
+      { t: "set", s: { ...START } },
+      { t: "wait", ms: 800 },
+      { t: "move", to: "repo-shop", from: [900, 560] },
+      { t: "click" },
+      { t: "set", s: { repo: true } },
+      { t: "wait", ms: 350 },
+      { t: "move", to: "db" },
+      { t: "click" },
+      { t: "set", s: { db: true } },
+      { t: "wait", ms: 350 },
+      { t: "move", to: "deploy" },
+      { t: "click" },
+      { t: "set", s: { page: "deploying" } },
+      { t: "hide" },
+      { t: "wait", ms: 300 },
+      ...each(BUILD_LOG.length, 420, (i) => ({ log: i })),
+      { t: "set", s: { dbReady: true } },
+      { t: "wait", ms: 600 },
+      { t: "set", s: { https: true } },
+      { t: "wait", ms: 600 },
+      { t: "set", s: { live: true } },
+      { t: "wait", ms: 800 },
+      { t: "move", to: "visit", from: [900, 580] },
+      { t: "click" },
+      { t: "set", s: { visit: true } },
+      { t: "hide" },
+      { t: "wait", ms: 3000 },
     ],
-    name: "shop · a1b2c3d",
-    status: ["Building", "Live"],
-    action: "Visit",
   },
   {
-    tab: "Database",
-    steps: ["Pick Postgres", "Choose a size", "Create shop-db"],
-    log: [
-      "Creating the primary on server-1",
-      "Creating a replica on server-2",
-      "The replica is streaming",
-      "Daily backups scheduled",
-      "First backup done",
-      "Connection details ready",
+    label: "Protect",
+    steps: [
+      { t: "set", s: { visit: false } },
+      { t: "wait", ms: 900 },
+      { t: "move", to: "nav-firewall", from: [700, 460] },
+      { t: "click" },
+      { t: "set", s: { page: "firewall", waf: false, reqs: 0 } },
+      { t: "hide" },
+      ...each(4, 650, (i) => ({ reqs: i })),
+      { t: "wait", ms: 300 },
+      { t: "move", to: "waf", from: [820, 520] },
+      { t: "click" },
+      { t: "set", s: { waf: true } },
+      { t: "hide" },
+      ...each(5, 650, (i) => ({ reqs: 4 + i })),
+      { t: "wait", ms: 2500 },
     ],
-    name: "shop-db · Postgres",
-    status: ["Creating", "Ready"],
-    action: "Connect",
   },
   {
-    tab: "Firewall",
-    steps: ["Open shop", "Turn on the firewall", "Watch requests"],
-    log: [
-      "GET  /            200",
-      "GET  /checkout    200",
-      "POST /login       403  SQL injection",
-      "GET  /products    200",
-      "GET  /.env        403  Blocked path",
-      "POST /search      403  Cross-site scripting",
+    label: "Automate",
+    steps: [
+      { t: "wait", ms: 900 },
+      { t: "move", to: "nav-sandboxes", from: [640, 460] },
+      { t: "click" },
+      { t: "set", s: { page: "agent", agent: 0, preview: false } },
+      { t: "hide" },
+      { t: "wait", ms: 700 },
+      ...each(4, 950, (i) => ({ agent: i })),
+      { t: "wait", ms: 300 },
+      { t: "move", to: "preview", from: [900, 560] },
+      { t: "click" },
+      { t: "set", s: { preview: true } },
+      { t: "hide" },
+      { t: "wait", ms: 3500 },
     ],
-    name: "shop · firewall",
-    status: ["Starting", "3 attacks blocked"],
-    action: "Rules",
-  },
-  {
-    tab: "Sandboxes",
-    steps: ["Connect your AI agent", "Pick a template", "Run the tests"],
-    log: [
-      "create_sandbox base",
-      "microVM ready in under 50 ms",
-      "exec git clone acme/shop",
-      "exec npm test",
-      "128 tests passed",
-      "open_port 3000",
-    ],
-    name: "sandbox k2f9 · base",
-    status: ["Starting", "Preview ready"],
-    action: "Open",
   },
 ];
 
-const TICK = 520;
-/** Ticks the finished tab stays up before the next. */
-const HOLD = 7;
+const length = (steps: Step[]) =>
+  steps.reduce(
+    (ms, s) =>
+      ms +
+      (s.t === "wait" ? s.ms : s.t === "move" ? (s.ms ?? MOVE) + 16 : s.t === "click" ? CLICK : s.t === "hide" ? 200 : 0),
+    0,
+  );
 
-/** Two steps, then the log line by line, then the hold. */
-const ticks = (play: Play) => 2 + play.log.length + HOLD;
+/** Where section n starts: everything before it has played. */
+const stateAt = (n: number) =>
+  SECTIONS.slice(0, n)
+    .flatMap((s) => s.steps)
+    .reduce((st, s) => (s.t === "set" ? { ...st, ...s.s } : st), START);
+
+type Cursor = { x: number; y: number; shown: boolean; down: boolean; ms: number };
 
 export function HeroTabs() {
-  const [tab, setTab] = useState(0);
-  const [t, setT] = useState(0);
-  const [pinned, setPinned] = useState(false);
-  const play = PLAYS[tab];
-  const total = ticks(play);
+  const [run, setRun] = useState({ from: 0, id: 0 });
+  const [section, setSection] = useState(0);
+  /** Counts section starts, so the tab's bar restarts each time. */
+  const [lap, setLap] = useState(0);
+  const [state, setState] = useState<State>(START);
+  const [cursor, setCursor] = useState<Cursor>({ x: 900, y: 560, shown: false, down: false, ms: 0 });
+  const [pressed, setPressed] = useState<string | null>(null);
+  const [scale, setScale] = useState<number | null>(null);
+  const [reduced, setReduced] = useState(false);
+  const frame = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setT(total - HOLD);
+    setReduced(matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const el = frame.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / W));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const measured = scale !== null;
+
+  useEffect(() => {
+    if (!measured) return;
+    if (reduced) {
+      // No cursor and no motion: each tab shows how it ends.
+      setSection(run.from);
+      setState(stateAt(run.from + 1));
       return;
     }
-    const timer = setTimeout(() => {
-      if (t < total) return setT(t + 1);
-      if (!pinned) setTab((i) => (i + 1) % PLAYS.length);
-      setT(0);
-    }, TICK);
-    return () => clearTimeout(timer);
-  }, [t, total, pinned]);
+    let dead = false;
+    let target: string | null = null;
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-  const pick = (i: number) => {
-    setPinned(true);
-    setTab(i);
-    setT(0);
-  };
+    const point = (id: string) => {
+      const root = stage.current;
+      const el = root?.querySelector(`[data-demo="${id}"]`);
+      if (!root || !el) return null;
+      const s = root.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      const k = s.width / W;
+      return { x: (r.left - s.left + r.width / 2) / k, y: (r.top - s.top + r.height / 2) / k };
+    };
 
-  const lines = Math.max(0, Math.min(play.log.length, t - 2));
-  const done = lines === play.log.length;
+    const play = async (step: Step) => {
+      switch (step.t) {
+        case "wait":
+          return sleep(step.ms);
+        case "set":
+          setState((st) => ({ ...st, ...step.s }));
+          return;
+        case "move": {
+          // Let the last change reach the page before aiming.
+          await sleep(16);
+          const from = step.from;
+          if (from) setCursor((c) => ({ ...c, x: from[0], y: from[1], ms: 0 }));
+          const p = point(step.to);
+          if (!p) return;
+          target = step.to;
+          await sleep(20);
+          setCursor((c) => ({ ...c, ...p, shown: true, ms: step.ms ?? MOVE }));
+          return sleep(step.ms ?? MOVE);
+        }
+        case "click":
+          setCursor((c) => ({ ...c, down: true }));
+          setPressed(target);
+          await sleep(CLICK / 2);
+          setCursor((c) => ({ ...c, down: false }));
+          setPressed(null);
+          return sleep(CLICK / 2);
+        case "hide":
+          setCursor((c) => ({ ...c, shown: false }));
+          return sleep(200);
+      }
+    };
+
+    void (async () => {
+      let from = run.from;
+      for (;;) {
+        for (let n = from; n < SECTIONS.length; n++) {
+          if (dead) return;
+          setSection(n);
+          setLap((l) => l + 1);
+          setState(stateAt(n));
+          for (const step of SECTIONS[n].steps) {
+            if (dead) return;
+            await play(step);
+          }
+        }
+        from = 0;
+      }
+    })();
+    return () => {
+      dead = true;
+      setCursor((c) => ({ ...c, shown: false, down: false }));
+      setPressed(null);
+    };
+  }, [measured, reduced, run]);
+
+  const pick = (n: number) => setRun((r) => ({ from: n, id: r.id + 1 }));
 
   return (
     <section>
@@ -123,73 +286,53 @@ export function HeroTabs() {
         <HeroCopy />
 
         <div className="mt-14 animate-fade-up [animation-delay:120ms]">
-          <div
-            role="tablist"
-            aria-label="What Pyo does"
-            className="grid grid-cols-4 border-y border-frame-border"
-          >
-            {PLAYS.map((p, i) => (
+          <div className="grid grid-cols-3 border-y border-frame-border">
+            {SECTIONS.map((s, i) => (
               <button
-                key={p.tab}
+                key={s.label}
                 type="button"
-                role="tab"
-                aria-selected={i === tab}
+                aria-pressed={i === section}
                 onClick={() => pick(i)}
-                className={`relative h-11 border-frame-border px-2 text-left font-mono text-[10.5px] uppercase tracking-[0.06em] transition-colors sm:px-4 sm:text-[12px] [&:not(:first-child)]:border-l ${i === tab ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                className={`relative flex h-11 items-center gap-3 px-3 text-left font-mono text-[11px] uppercase tracking-[0.06em] transition-colors hover:bg-accent sm:px-5 sm:text-[12px] [&:not(:first-child)]:border-l [&:not(:first-child)]:border-frame-border ${i === section ? "text-foreground" : "text-muted-foreground"}`}
               >
-                <span className="mr-2 hidden text-muted-foreground sm:inline">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                {p.tab}
-                {i === tab ? (
-                  <span
-                    aria-hidden
-                    className="absolute -bottom-px left-0 h-px bg-foreground transition-[width] ease-linear"
-                    style={{
-                      width: `${(Math.min(t, total) / total) * 100}%`,
-                      transitionDuration: t === 0 ? "0ms" : `${TICK}ms`,
-                    }}
-                  />
+                <span className="text-foreground">{String(i + 1).padStart(2, "0")}</span>
+                {s.label}
+                {i === section ? (
+                  <span aria-hidden className="absolute inset-x-0 -bottom-px h-0.5 bg-primary/15">
+                    <span
+                      key={lap}
+                      className="block size-full origin-left bg-primary"
+                      style={
+                        reduced
+                          ? undefined
+                          : { animation: `hero-progress ${length(s.steps)}ms linear both` }
+                      }
+                    />
+                  </span>
                 ) : null}
               </button>
             ))}
           </div>
 
-          <div className="mt-6 rounded-2xl border border-frame-border bg-muted p-1.5">
-            <div className="flex items-center justify-between px-3 py-2">
-              <span className="flex items-center gap-2 text-[13px]">
-                <Logo showName={false} markClassName="h-[18px] w-[18px]" />
-                <span className="text-muted-foreground">/</span>
-                <span className="text-muted-foreground">Acme</span>
-                <span className="text-muted-foreground">/</span>
-                <span className="font-medium">shop</span>
-              </span>
-              <span className="flex size-6 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
-                A
-              </span>
-            </div>
-
-            <div className="rounded-xl border border-frame-border bg-canvas px-4 py-8 sm:px-6 sm:py-12">
-              <ol key={tab} className="mx-auto max-w-[480px]">
-                {play.steps.map((step, i) => {
-                  const state = i < 2 ? (t > i ? "done" : "wait") : done ? "done" : t >= 2 ? "now" : "wait";
-                  return (
-                    <li key={step} className="relative flex gap-3 pb-4 last:pb-0">
-                      {i < 2 ? (
-                        <span aria-hidden className="absolute left-[9px] top-6 h-[calc(100%-26px)] w-px bg-border-strong" />
-                      ) : null}
-                      <Dot state={state} />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[13px] leading-5 text-muted-foreground">
-                          Step {i + 1} of 3 ·{" "}
-                          <span className={state === "wait" ? "" : "text-foreground"}>{step}</span>
-                        </p>
-                        {i === 2 ? <Run play={play} lines={lines} done={done} /> : null}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
+          <div
+            ref={frame}
+            className="relative mt-6 w-full overflow-hidden"
+            style={{ aspectRatio: `${W} / ${H}` }}
+          >
+            <div
+              ref={stage}
+              aria-hidden
+              inert
+              className="absolute left-0 top-0 origin-top-left select-none transition-opacity duration-300"
+              style={{
+                width: W,
+                height: H,
+                transform: `scale(${scale ?? 1})`,
+                opacity: measured ? 1 : 0,
+              }}
+            >
+              <Dashboard s={state} pressed={pressed} />
+              <Arrow {...cursor} />
             </div>
           </div>
         </div>
@@ -198,56 +341,416 @@ export function HeroTabs() {
   );
 }
 
-function Dot({ state }: { state: "done" | "now" | "wait" }) {
-  if (state === "done")
+function Arrow({ x, y, shown, down, ms }: Cursor) {
+  return (
+    <svg
+      viewBox="0 0 16 20"
+      width={18}
+      height={22}
+      className="pointer-events-none absolute left-0 top-0 z-50"
+      style={{
+        transform: `translate(${x - 2}px, ${y - 2}px) scale(${down ? 0.82 : 1})`,
+        transformOrigin: "2px 2px",
+        transition: `transform ${down ? 90 : ms}ms cubic-bezier(0.45, 0, 0.55, 1), opacity 200ms`,
+        opacity: shown ? 1 : 0,
+        filter: "drop-shadow(0 1px 2px rgb(0 0 0 / 0.3))",
+      }}
+    >
+      <path
+        d="M1.5 1.5v15.2l4.1-4 2.7 6.1 2.6-1.1-2.7-6h5.8z"
+        fill="#000"
+        stroke="#fff"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+const NAV: { id: string; label: string; icon: Icon }[] = [
+  { id: "overview", label: "Overview", icon: SquaresFourIcon },
+  { id: "deploy", label: "Deployments", icon: RocketLaunchIcon },
+  { id: "databases", label: "Databases", icon: DatabaseIcon },
+  { id: "firewall", label: "Firewall", icon: ShieldCheckIcon },
+  { id: "sandboxes", label: "Sandboxes", icon: CubeIcon },
+  { id: "analytics", label: "Analytics", icon: ChartBarIcon },
+];
+
+/** The pressed look of whatever the cursor clicks. */
+const press = (pressed: string | null, id: string) =>
+  `transition-transform duration-75 ease-out ${pressed === id ? "scale-[0.97]" : ""}`;
+
+function Dashboard({ s, pressed }: { s: State; pressed: string | null }) {
+  const nav = s.page === "firewall" ? "firewall" : s.page === "agent" ? "sandboxes" : "deploy";
+  return (
+    <div
+      className="flex size-full flex-col rounded-t-2xl border-x border-t border-frame-border bg-muted"
+      style={{
+        maskImage: "linear-gradient(to bottom, #000 80%, transparent)",
+        WebkitMaskImage: "linear-gradient(to bottom, #000 80%, transparent)",
+      }}
+    >
+      <div className="flex h-12 shrink-0 items-center justify-between px-4">
+        <span className="flex items-center gap-2 text-[13px]">
+          <Logo showName={false} markClassName="h-[18px] w-[18px]" />
+          <span className="text-muted-foreground">/</span>
+          <span className="text-muted-foreground">Acme</span>
+          <span className="text-muted-foreground">/</span>
+          <span className="font-medium">shop</span>
+        </span>
+        <span className="flex size-7 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
+          A
+        </span>
+      </div>
+      <div className="flex min-h-0 flex-1">
+        <nav className="w-[184px] shrink-0 space-y-0.5 px-2 pt-1">
+          {NAV.map(({ id, label, icon: NavIcon }) => (
+            <div
+              key={id}
+              data-demo={`nav-${id}`}
+              className={`flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] ${press(pressed, `nav-${id}`)} ${nav === id ? "bg-accent text-foreground" : "text-muted-foreground"}`}
+            >
+              <NavIcon size={15} />
+              {label}
+            </div>
+          ))}
+        </nav>
+        <main className="relative min-w-0 flex-1 overflow-hidden rounded-tl-xl border-l border-t border-frame-border bg-canvas">
+          {s.page === "new" ? <NewService s={s} pressed={pressed} /> : null}
+          {s.page === "deploying" ? <Deploying s={s} pressed={pressed} /> : null}
+          {s.page === "firewall" ? <Firewall s={s} pressed={pressed} /> : null}
+          {s.page === "agent" ? <Agent s={s} pressed={pressed} /> : null}
+          <Popup open={s.page === "deploying" && s.visit} url="shop.example.com" />
+          <Popup open={s.page === "agent" && s.preview} url="3000-k2f9.sandbox.example.com" />
+        </main>
+      </div>
+    </div>
+  );
+}
+
+/** A browser window that opens over the page, with the live site. */
+function Popup({ open, url }: { open: boolean; url: string }) {
+  return (
+    <div
+      className={`absolute bottom-24 right-8 w-[360px] overflow-hidden rounded-xl border border-card-border bg-muted shadow-pop transition-[opacity,scale,filter] duration-300 ${open ? "scale-100 opacity-100 blur-0" : "scale-90 opacity-0 blur-sm"}`}
+    >
+      <BrowserBar url={url} />
+      <MiniSite live={open} />
+    </div>
+  );
+}
+
+const REPOS = [
+  { id: "shop", name: "acme/shop", when: "2 hours ago" },
+  { id: "blog", name: "acme/blog", when: "3 days ago" },
+  { id: "api", name: "acme/api", when: "2 weeks ago" },
+];
+
+function NewService({ s, pressed }: { s: State; pressed: string | null }) {
+  return (
+    <div className="mx-auto max-w-[500px] pt-9 text-[13px]">
+      <p className="text-[19px] font-semibold tracking-tight">Deploy a service</p>
+      <p className="mt-1 text-muted-foreground">From a repository, onto your own servers.</p>
+      <p className="mt-6 text-[12px] font-medium text-muted-foreground">Repository</p>
+      <div className="mt-2 divide-y divide-divider overflow-hidden rounded-xl border border-frame-border">
+        {REPOS.map((r) => {
+          const on = r.id === "shop" && s.repo;
+          return (
+            <div
+              key={r.id}
+              data-demo={`repo-${r.id}`}
+              className={`flex h-11 items-center gap-3 px-3.5 transition-colors ${on ? "bg-primary/[0.07]" : ""}`}
+            >
+              <span
+                className={`flex size-4 items-center justify-center rounded-full border transition-colors duration-150 ${on ? "border-primary bg-primary" : "border-border-strong"}`}
+              >
+                <span className={`size-1.5 rounded-full bg-white transition-transform duration-150 ${on ? "scale-100" : "scale-0"}`} />
+              </span>
+              <GithubIcon size={14} />
+              <span className="flex-1 font-medium">{r.name}</span>
+              <span className="text-[12px] text-muted-foreground">{r.when}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <Field label="Branch" icon={GitBranchIcon} value="main" />
+        <Field label="Server" icon={HardDrivesIcon} value="server-1 · your VPS" />
+      </div>
+      <div
+        data-demo="db"
+        className={`mt-4 flex h-11 items-center gap-3 rounded-xl border border-frame-border px-3.5 ${press(pressed, "db")}`}
+      >
+        <span
+          className={`flex size-4 items-center justify-center rounded-[5px] border transition-colors duration-150 ${s.db ? "border-primary bg-primary text-white" : "border-border-strong"}`}
+        >
+          {s.db ? <CheckIcon size={10} weight="bold" /> : null}
+        </span>
+        <DatabaseIcon size={15} className="text-[var(--icon-pink)]" />
+        <span className="flex-1 font-medium">Add a Postgres database</span>
+        <span className="text-[12px] text-muted-foreground">Backed up daily</span>
+      </div>
+      <div className="mt-5 flex justify-end">
+        <span
+          data-demo="deploy"
+          className={`btn-emerge inline-flex h-9 items-center rounded-full px-5 font-medium text-primary-foreground ${press(pressed, "deploy")}`}
+        >
+          Deploy
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, icon: FieldIcon, value }: { label: string; icon: Icon; value: string }) {
+  return (
+    <div>
+      <p className="text-[12px] font-medium text-muted-foreground">{label}</p>
+      <div className="mt-2 flex h-10 items-center gap-2 rounded-xl border border-frame-border px-3">
+        <FieldIcon size={14} className="text-muted-foreground" />
+        {value}
+      </div>
+    </div>
+  );
+}
+
+function Deploying({ s, pressed }: { s: State; pressed: string | null }) {
+  const built = s.log >= BUILD_LOG.length;
+  const steps: { label: string; done: boolean; now: boolean; body?: ReactNode }[] = [
+    {
+      label: "Build shop from main",
+      done: built,
+      now: !built,
+      body: (
+        <ol
+          className="mt-2.5 flex h-[150px] flex-col justify-end gap-1 overflow-hidden rounded-xl border border-frame-border bg-muted px-3.5 pb-3 font-mono text-[11.5px] leading-[18px]"
+          style={{
+            maskImage: "linear-gradient(to bottom, transparent, #000 45%)",
+            WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 45%)",
+          }}
+        >
+          {BUILD_LOG.slice(0, s.log).map((line, i) => (
+            <li key={line} className="flex animate-fade-up gap-3">
+              <span className="text-muted-foreground">00:00:{String(i * 6 + 3).padStart(2, "0")}</span>
+              <span className="text-foreground/85">{line}</span>
+            </li>
+          ))}
+        </ol>
+      ),
+    },
+    { label: "Create the Postgres database", done: s.dbReady, now: built && !s.dbReady },
+    { label: "Issue HTTPS for shop.example.com", done: s.https, now: s.dbReady && !s.https },
+  ];
+  return (
+    <div className="mx-auto max-w-[540px] pt-8 text-[13px]">
+      <ol>
+        {steps.map((step, i) => (
+          <li key={step.label} className="relative flex gap-3 pb-4">
+            {i < steps.length - 1 ? (
+              <span aria-hidden className="absolute bottom-1 left-[9px] top-6 w-0.5 rounded-full bg-border" />
+            ) : null}
+            <StepDot done={step.done} now={step.now} />
+            <div className="min-w-0 flex-1">
+              <p className="leading-5 text-muted-foreground">
+                Step {i + 1} of 3 ·{" "}
+                <span className={step.done || step.now ? "text-foreground" : ""}>{step.label}</span>
+              </p>
+              {step.body}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="ml-8 flex items-center justify-between rounded-xl border border-frame-border bg-muted px-3.5 py-2.5">
+        <div>
+          <p className="font-medium">shop · a1b2c3d</p>
+          <p className="mt-0.5 inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
+            <span className={`size-1.5 rounded-full ${s.live ? "bg-success" : "animate-pulse bg-warning"}`} />
+            {s.live ? "Live at shop.example.com" : "Building"}
+          </p>
+        </div>
+        <span
+          data-demo="visit"
+          className={`inline-flex h-8 items-center rounded-full border px-4 text-[12.5px] font-medium transition-[colors,opacity] duration-300 ${press(pressed, "visit")} ${s.live ? "border-input bg-card text-foreground" : "border-frame-border text-muted-foreground opacity-50"}`}
+        >
+          Visit
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function StepDot({ done, now }: { done: boolean; now: boolean }) {
+  if (done)
     return (
-      <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-success text-background">
+      <span className="relative flex size-5 shrink-0 items-center justify-center rounded-full bg-success text-background">
         <CheckIcon size={11} weight="bold" />
       </span>
     );
   return (
     <span
-      className={`size-5 shrink-0 rounded-full border ${state === "now" ? "border-primary" : "border-border-strong"}`}
+      className={`relative size-5 shrink-0 rounded-full border-2 bg-canvas ${now ? "animate-pulse border-primary" : "border-border-strong"}`}
     />
   );
 }
 
-/** The last step's box: its log, and what it made. */
-function Run({ play, lines, done }: { play: Play; lines: number; done: boolean }) {
+/** Before the firewall is on: index 2 is an attack that gets through. */
+const REQUESTS: { method: string; path: string; attack?: string }[] = [
+  { method: "GET", path: "/" },
+  { method: "GET", path: "/products" },
+  { method: "POST", path: "/login?user=' OR 1=1--", attack: "SQL injection" },
+  { method: "GET", path: "/products/42" },
+  { method: "GET", path: "/cart" },
+  { method: "GET", path: "/.env", attack: "Blocked path" },
+  { method: "POST", path: "/checkout" },
+  { method: "GET", path: "/search?q=<script>", attack: "Cross-site scripting" },
+  { method: "GET", path: "/" },
+];
+/** Requests from here on arrive with the firewall on. */
+const WAF_FROM = 4;
+
+function Firewall({ s, pressed }: { s: State; pressed: string | null }) {
+  const shown = REQUESTS.slice(0, s.reqs).map((r, i) => ({ ...r, i }));
+  const blocked = shown.filter((r) => r.attack && r.i >= WAF_FROM).length;
   return (
-    <div className="mt-3 overflow-hidden rounded-xl border border-frame-border bg-muted">
-      <ol
-        className="flex h-[150px] flex-col justify-end gap-1 overflow-hidden px-3.5 pb-3 font-mono text-[11.5px] leading-[18px]"
-        style={{
-          maskImage: "linear-gradient(to bottom, transparent, #000 40%)",
-          WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 40%)",
-        }}
-      >
-        {play.log.slice(0, lines).map((line, i) => (
-          <li key={i} className="flex min-w-0 animate-fade-up gap-3 whitespace-pre">
-            <span className="text-muted-foreground">00:00:{String(i * 3 + 2).padStart(2, "0")}</span>
-            <span className={`min-w-0 truncate ${/ 403 /.test(line) ? "text-[var(--series-3)]" : "text-foreground/85"}`}>
-              {line}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <div className="m-1.5 mt-0 flex items-center justify-between gap-3 rounded-lg border border-frame-border bg-canvas px-3 py-2.5">
-        <div className="min-w-0">
-          <p className="truncate text-[12.5px] font-medium">{play.name}</p>
-          <p className="mt-0.5 inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
-            <span
-              className={`size-1.5 rounded-full ${done ? "bg-success" : "animate-pulse bg-warning"}`}
-            />
-            {done ? play.status[1] : play.status[0]}
-          </p>
+    <div className="px-8 pt-7 text-[13px]">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-[19px] font-semibold tracking-tight">Firewall</p>
+          <p className="mt-1 text-muted-foreground">Checks every request to shop before it gets in.</p>
         </div>
         <span
-          className={`inline-flex h-8 shrink-0 items-center rounded-full border px-3.5 text-[12px] font-medium transition-colors duration-500 ${done ? "border-input bg-card text-foreground" : "border-frame-border text-muted-foreground/60"}`}
+          data-demo="waf"
+          className={`flex h-9 items-center gap-2.5 rounded-full border border-frame-border bg-muted pl-2 pr-3.5 font-medium ${press(pressed, "waf")}`}
         >
-          {play.action}
+          <span
+            className={`flex h-5 w-9 items-center rounded-full p-0.5 transition-colors duration-200 ${s.waf ? "bg-success" : "bg-foreground/20"}`}
+          >
+            <span
+              className={`size-4 rounded-full bg-white transition-transform duration-200 ${s.waf ? "translate-x-4" : ""}`}
+            />
+          </span>
+          {s.waf ? "On" : "Off"}
         </span>
       </div>
+      <div className="mt-5 grid grid-cols-3 gap-3">
+        <Tile label="Requests today" value={(1284 + s.reqs).toLocaleString("en-US")} />
+        <Tile label="Attacks blocked" value={String(blocked)} tone={blocked ? "text-[var(--series-3)]" : ""} />
+        <Tile label="Rules" value={s.waf ? "OWASP Core Rule Set" : "None"} />
+      </div>
+      <div className="mt-5 overflow-hidden rounded-xl border border-frame-border">
+        <div className="grid grid-cols-[70px_1fr_190px] bg-muted px-3.5 py-2 text-[12px] text-muted-foreground">
+          <span>Method</span>
+          <span>Path</span>
+          <span>Result</span>
+        </div>
+        <ul className="h-[220px] divide-y divide-divider">
+          {[...shown].reverse().slice(0, 6).map((r) => {
+            const through = r.attack && r.i < WAF_FROM;
+            const stopped = r.attack && r.i >= WAF_FROM;
+            return (
+              <li
+                key={r.i}
+                className={`grid animate-fade-up grid-cols-[70px_1fr_190px] items-center px-3.5 py-2 font-mono text-[12px] ${through ? "bg-warning/[0.08]" : ""}`}
+              >
+                <span className="text-muted-foreground">{r.method}</span>
+                <span className="truncate pr-3">{r.path}</span>
+                <span
+                  className={`font-sans text-[12.5px] ${stopped ? "text-[var(--series-3)]" : through ? "text-warning" : "text-muted-foreground"}`}
+                >
+                  {stopped ? `403 · ${r.attack}` : through ? `200 · ${r.attack} got in` : "200"}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </div>
+  );
+}
+
+function Tile({ label, value, tone = "" }: { label: string; value: string; tone?: string }) {
+  return (
+    <div className="rounded-xl border border-frame-border bg-muted px-3.5 py-3">
+      <p className="text-[12px] text-muted-foreground">{label}</p>
+      <p className={`mt-1 truncate text-[16px] font-semibold ${tone}`}>{value}</p>
+    </div>
+  );
+}
+
+const AGENT: { tool?: string; text: string; aside?: string }[] = [
+  { text: "Run the tests on PR #42 and send me a preview." },
+  { tool: "create_sandbox", text: "base", aside: "ready in under 50 ms" },
+  { tool: "exec", text: "npm test", aside: "128 passed" },
+  { tool: "open_port", text: "3000", aside: "preview link" },
+  { text: "All 128 tests pass. The preview is up." },
+];
+
+function Agent({ s, pressed }: { s: State; pressed: string | null }) {
+  const lines = AGENT.slice(0, s.agent + 1);
+  return (
+    <div className="grid h-full grid-cols-[330px_1fr] text-[13px]">
+      <div className="border-r border-frame-border p-4">
+        <p className="flex items-center gap-2 font-medium">
+          <RobotIcon size={15} className="text-[var(--series-3)]" /> Your AI agent
+        </p>
+        <ol className="mt-4 space-y-3">
+          {lines.map((l, i) =>
+            l.tool ? (
+              <li key={i} className="animate-fade-up rounded-lg border border-frame-border bg-muted px-3 py-2 font-mono text-[11.5px]">
+                <span className="text-primary">{l.tool}</span> {l.text}
+                <span className="mt-0.5 flex items-center gap-1.5 font-sans text-[12px] text-success">
+                  <CheckIcon size={11} weight="bold" /> {l.aside}
+                </span>
+              </li>
+            ) : (
+              <li
+                key={i}
+                className={`animate-fade-up rounded-lg px-3 py-2 ${i === 0 ? "ml-6 bg-primary text-primary-foreground" : "bg-accent"}`}
+              >
+                {l.text}
+              </li>
+            ),
+          )}
+        </ol>
+      </div>
+      <div className="p-6">
+        <p className="text-[19px] font-semibold tracking-tight">Sandboxes</p>
+        <p className="mt-1 text-muted-foreground">Each one is its own microVM, next to your app and data.</p>
+        <ul className="mt-5 divide-y divide-divider overflow-hidden rounded-xl border border-frame-border">
+          <SandboxRow name="ci-7" status="Paused" tone="bg-foreground/25" />
+          {s.agent >= 1 ? (
+            <SandboxRow
+              name="pr-42"
+              status={s.agent >= 2 ? "Running · tests pass" : "Running"}
+              tone="bg-success"
+              fresh
+            />
+          ) : null}
+        </ul>
+        <div className={`mt-4 transition-opacity duration-300 ${s.agent >= 3 ? "opacity-100" : "opacity-0"}`}>
+          <p className="text-[12px] font-medium text-muted-foreground">Preview</p>
+          <span
+            data-demo="preview"
+            className={`mt-2 inline-flex h-9 items-center gap-2 rounded-full border border-input bg-card px-3.5 font-mono text-[12px] ${press(pressed, "preview")}`}
+          >
+            3000-k2f9.sandbox.example.com ↗
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SandboxRow({ name, status, tone, fresh = false }: { name: string; status: string; tone: string; fresh?: boolean }) {
+  return (
+    <li className={`flex h-11 items-center gap-3 px-3.5 ${fresh ? "animate-fade-up bg-primary/[0.05]" : ""}`}>
+      <CubeIcon size={15} className="text-[var(--series-3)]" />
+      <span className="w-20 font-medium">{name}</span>
+      <span className="flex-1 font-mono text-[12px] text-muted-foreground">base</span>
+      <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
+        <span className={`size-1.5 rounded-full ${tone}`} />
+        {status}
+      </span>
+    </li>
   );
 }
