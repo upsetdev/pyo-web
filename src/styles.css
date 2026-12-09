@@ -1333,3 +1333,39 @@ div[data-state]:is(.fixed.inset-0) {
 .on-blue h1 .text-primary {
   color: hsl(212 100% 86%);
 }
+
+/* Home hero: a dot that runs once along a wire, down on narrow screens and
+   across on wide ones. */
+.hero-pulse {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: hsl(var(--primary));
+  translate: -50% -50%;
+  animation: hero-down 0.85s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@media (min-width: 64rem) {
+  .hero-pulse {
+    top: 50%;
+    left: 0;
+    animation-name: hero-across;
+  }
+}
+@keyframes hero-down {
+  to {
+    top: 100%;
+  }
+}
+@keyframes hero-across {
+  to {
+    left: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-pulse {
+    display: none;
+  }
+}
