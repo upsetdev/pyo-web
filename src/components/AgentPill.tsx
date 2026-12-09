@@ -38,8 +38,8 @@ export function AgentPill() {
         className="inline-flex h-11 items-center justify-center gap-2.5 rounded-full border border-frame-border bg-muted px-5 text-[14px] font-medium text-foreground transition-colors hover:bg-accent"
       >
         Onboard your agent
-        {/* The agents it suits, in the type's own colour: flat, after a hairline. */}
-        <span className="ml-0.5 flex items-center gap-2 border-l border-border pl-3 text-muted-foreground" aria-hidden>
+        {/* The agents it suits, in the type's own colour. */}
+        <span className="flex items-center gap-2 text-muted-foreground" aria-hidden>
           {AGENT_ICONS.map((icon) => (
             <svg key={icon.name} viewBox="0 0 24 24" width={14} height={14} fill="currentColor">
               <path d={icon.path} />
