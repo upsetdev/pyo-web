@@ -91,12 +91,14 @@ const each = (n: number, ms: number, s: (i: number) => Partial<State>): Step[] =
 
 type Section = {
   label: string;
+  icon: Icon;
   steps: Step[];
 };
 
 const SECTIONS: Section[] = [
   {
     label: "Ship",
+    icon: RocketLaunchIcon,
     steps: [
       { t: "set", s: { ...START } },
       { t: "wait", ms: 800 },
@@ -129,6 +131,7 @@ const SECTIONS: Section[] = [
   },
   {
     label: "Protect",
+    icon: ShieldCheckIcon,
     steps: [
       { t: "set", s: { visit: false } },
       { t: "wait", ms: 900 },
@@ -148,6 +151,7 @@ const SECTIONS: Section[] = [
   },
   {
     label: "Automate",
+    icon: RobotIcon,
     steps: [
       { t: "wait", ms: 900 },
       { t: "move", to: "nav-sandboxes", from: [640, 460] },
@@ -291,12 +295,13 @@ export function HeroTabs() {
                 role="tab"
                 aria-selected={i === section}
                 onClick={() => pick(i)}
-                className={`-mb-px h-11 w-full border-b-2 text-center text-[14px] font-medium transition-colors ${
+                className={`-mb-px inline-flex h-11 w-full items-center justify-center gap-2 border-b-2 text-[14px] font-medium transition-colors ${
                   i === section
                     ? "border-foreground text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
+                <s.icon size={16} weight={i === section ? "fill" : "regular"} />
                 {s.label}
               </button>
             ))}
