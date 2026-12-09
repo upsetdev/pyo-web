@@ -122,7 +122,7 @@ function CodeCard({ on }: { on: boolean }) {
         <RobotIcon size={16} className="shrink-0 text-[var(--series-3)]" />
         <span className="min-w-0 text-[12.5px] leading-snug text-muted-foreground">
           <span className="text-foreground">Or your AI agent</span> deploys it
-          for you over MCP
+          for you
         </span>
       </div>
     </div>
