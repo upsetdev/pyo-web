@@ -6,27 +6,25 @@ import { ButtonLink, RouteButton } from "../Button";
 // What every hero variant shares: the headline, the line under it, the
 // buttons, and a step timer for the picture.
 
-const SUB =
-  "Push your code and Pyo builds it, adds a database and a firewall, and serves it with HTTPS. Your AI agents get sandboxes that start in under 50 ms, right beside your data.";
-
 const FACTS = ["Open source", "Free to self-host", "No lock-in"];
 
 export function HeroCopy({ align = "center" }: { align?: "center" | "left" }) {
   const left = align === "left";
   return (
     <div
-      className={`flex animate-fade-up flex-col ${left ? "items-start text-left" : "mx-auto max-w-5xl items-center text-center"}`}
+      className={`flex animate-fade-up flex-col ${left ? "items-start text-left" : "mx-auto max-w-4xl items-center text-center"}`}
     >
+      {/* The headline and line from main's Hero, word for word. */}
       <h1
-        className={`font-semibold leading-[1.08] tracking-[-0.035em] text-balance ${left ? "text-[34px] sm:text-[44px] xl:text-[52px]" : "text-[34px] sm:text-[48px] md:text-[60px]"}`}
+        className={`font-semibold leading-[1.22] tracking-[-0.03em] ${left ? "text-[31px] max-[384px]:text-[29px] max-[370px]:text-[27px] max-[340px]:text-[25px] sm:text-[44px] lg:text-[42px] xl:text-[50px]" : "text-[31px] max-[384px]:text-[29px] max-[370px]:text-[27px] max-[340px]:text-[25px] sm:text-[48px] md:text-[60px]"}`}
       >
-        Put your apps on the internet.
-        <span className="block text-muted-foreground">On servers you own.</span>
+        Agentic infra <br />
+        on hardware you control
       </h1>
       <p
-        className={`mt-5 text-[16px] leading-relaxed text-muted-foreground sm:text-[18px] ${left ? "max-w-lg" : "max-w-2xl text-balance"}`}
+        className={`mt-5 text-[16px] leading-relaxed text-muted-foreground max-sm:text-foreground/90 sm:text-[18px] ${left ? "max-w-lg" : "max-w-2xl text-balance"}`}
       >
-        {SUB}
+        Stop paying premiums for cloud platforms.
       </p>
       <div
         className={`mt-8 flex flex-wrap items-center gap-3 ${left ? "" : "justify-center"}`}

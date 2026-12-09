@@ -86,7 +86,7 @@ export function HeroDemo() {
 
   return (
     <section>
-      <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pt-12 sm:pt-24 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
+      <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pt-12 sm:pt-24 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
         <HeroCopy align="left" />
 
         <div className="relative animate-fade-up [animation-delay:120ms] lg:mb-24">
@@ -121,7 +121,7 @@ export function HeroDemo() {
           </div>
 
           <div
-            className={`mt-3 w-full overflow-hidden rounded-2xl border border-frame-border bg-muted transition-[opacity,translate] duration-500 sm:w-[300px] lg:absolute lg:-bottom-24 lg:-right-8 lg:mt-0 lg:w-[260px] lg:bg-canvas ${done ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}
+            className={`mt-3 w-full overflow-hidden rounded-2xl border border-frame-border bg-muted transition-[opacity,translate] duration-500 sm:w-[300px] lg:absolute lg:-bottom-24 lg:-right-3 xl:-right-8 lg:mt-0 lg:w-[260px] lg:bg-canvas ${done ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}
             aria-hidden={!done}
           >
             <BrowserBar url={TABS[tab].url} />
