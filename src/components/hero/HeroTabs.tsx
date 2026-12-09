@@ -282,8 +282,8 @@ export function HeroTabs() {
         <HeroCopy />
 
         <div className="mt-14 animate-fade-up [animation-delay:120ms]">
-          {/* The same tabs as the dashboard tour further down the page. */}
-          <div role="tablist" aria-label="What Pyo does" className="flex gap-6 border-b border-divider">
+          {/* The dashboard tour's tabs, sharing the full width. */}
+          <div role="tablist" aria-label="What Pyo does" className="grid grid-cols-3 border-b border-divider">
             {SECTIONS.map((s, i) => (
               <button
                 key={s.label}
@@ -291,7 +291,7 @@ export function HeroTabs() {
                 role="tab"
                 aria-selected={i === section}
                 onClick={() => pick(i)}
-                className={`-mb-px h-11 shrink-0 border-b-2 text-[14px] font-medium transition-colors ${
+                className={`-mb-px h-11 w-full border-b-2 text-center text-[14px] font-medium transition-colors ${
                   i === section
                     ? "border-foreground text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"
