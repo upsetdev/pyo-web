@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Features } from "~/components/Features";
 import { Hero } from "~/components/Hero";
 import { Install } from "~/components/Sections";
+import { StackLogos } from "~/components/StackLogos";
 import { Tour } from "~/components/Tour";
 import { site } from "~/config/site";
 import { seo } from "~/lib/seo";
@@ -43,6 +44,7 @@ function Home() {
   return (
     <main>
       <Hero />
+      <StackLogos />
       <Tour />
       <Features />
       <Install />

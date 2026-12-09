@@ -1333,3 +1333,39 @@ div[data-state]:is(.fixed.inset-0) {
 .on-blue h1 .text-primary {
   color: hsl(212 100% 86%);
 }
+
+/* "Works with your stack": rows that drift, fading out at both edges. */
+.stack-row {
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+.stack-track {
+  animation: stack-drift 70s linear infinite;
+}
+.stack-reverse {
+  animation-direction: reverse;
+}
+.stack-row:hover .stack-track {
+  animation-play-state: paused;
+}
+@keyframes stack-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-row {
+    mask-image: none;
+  }
+  .stack-track {
+    animation: none;
+    width: auto;
+    justify-content: center;
+  }
+  .stack-track > ul:first-child {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .stack-copy {
+    display: none;
+  }
+}
