@@ -4,7 +4,6 @@ import {
   CheckIcon,
   CopyIcon,
   CursorIcon,
-  GithubLogoIcon,
   MarkdownLogoIcon,
   OpenAiLogoIcon,
   SparkleIcon,
@@ -12,6 +11,7 @@ import {
 } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { site } from "~/config/site";
+import { GithubIcon } from "./GithubIcon";
 
 /** A small secondary button, as the dashboard's. */
 const BUTTON =
@@ -125,12 +125,12 @@ function OpenMenu({
   const prompt = encodeURIComponent(
     `Read ${site.url}${markdownUrl}, I want to ask questions about it.`,
   );
-  const items: [string, string, Icon][] = [
+  const items: [string, string, Icon | typeof GithubIcon][] = [
     ["View as Markdown", markdownUrl, MarkdownLogoIcon],
     ["Open in ChatGPT", `https://chatgpt.com/?hints=search&q=${prompt}`, OpenAiLogoIcon],
     ["Open in Claude", `https://claude.ai/new?q=${prompt}`, SparkleIcon],
     ["Open in Cursor", `https://cursor.com/link/prompt?text=${prompt}`, CursorIcon],
-    ["View source on GitHub", sourceUrl, GithubLogoIcon],
+    ["View source on GitHub", sourceUrl, GithubIcon],
   ];
 
   return (
