@@ -1398,6 +1398,7 @@ div[data-state]:is(.fixed.inset-0) {
     justify-content: center;
   }
   .stack-track > ul:first-child {
+    flex-shrink: 1;
     flex-wrap: wrap;
     justify-content: center;
   }
