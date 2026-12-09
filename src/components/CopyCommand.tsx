@@ -33,7 +33,7 @@ export function CopyCommand({ command }: { command: string }) {
   );
 }
 
-/** A short pill that copies a shell command. It fills its cell. The command itself is shown beside it, where it's used. */
+/** A short pill that copies a shell command. The command itself is shown beside it, where it's used. */
 export function CommandPill({ command, label }: { command: string; label: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const copy = async () => {
@@ -50,7 +50,7 @@ export function CommandPill({ command, label }: { command: string; label: string
       type="button"
       onClick={() => void copy()}
       title={state === "failed" ? "Copying didn't work in this browser. Select the command instead." : undefined}
-      className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full bg-foreground pl-5 pr-4 text-[14px] font-medium text-background transition-opacity hover:opacity-90 active:opacity-80"
+      className="inline-flex h-11 items-center justify-center gap-2.5 rounded-full bg-foreground pl-5 pr-4 text-[14px] font-medium text-background transition-opacity hover:opacity-90 active:opacity-80"
     >
       {label}
       {state === "copied" ? (

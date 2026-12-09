@@ -29,13 +29,13 @@ export function AgentPill() {
   return (
     // The tooltip drops in under the pill on hover or keyboard focus, and stays
     // while it says what happened.
-    <span className="group/pill relative flex w-full">
+    <span className="group/pill relative inline-flex">
       <button
         type="button"
         onClick={() => void copy()}
         aria-label="Copy agent setup prompt"
         aria-describedby="agent-pill-tip"
-        className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-frame-border bg-muted px-5 text-[14px] font-medium text-foreground transition-colors hover:bg-accent"
+        className="inline-flex h-11 items-center justify-center gap-2.5 rounded-full border border-frame-border bg-muted px-5 text-[14px] font-medium text-foreground transition-colors hover:bg-accent"
       >
         Onboard your agent
         {/* The agents it suits, in the type's own colour: flat, after a hairline. */}

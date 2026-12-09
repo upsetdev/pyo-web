@@ -18,8 +18,8 @@ export function Install() {
         <h2 className="text-balance text-[34px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[52px]">
           Get Pyo running on your server
         </h2>
-        {/* Two columns of one width, so both buttons are as wide as the wider one. */}
-        <div className="mt-8 inline-grid max-w-full grid-cols-1 gap-3 sm:grid-cols-2">
+        {/* Each button is as wide as its own text. */}
+        <div className="mt-8 flex max-w-full flex-col items-center gap-3 sm:flex-row">
           <CommandPill command={site.setupCommand} label="Copy command" />
           <AgentPill />
         </div>
