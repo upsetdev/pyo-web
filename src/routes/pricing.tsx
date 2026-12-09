@@ -266,8 +266,8 @@ function PricingPage() {
           services run on your servers either way.
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-3">
-          <RouteButton to="/pricing" hash="install">
-            Deploy now
+          <RouteButton to="/" hash="install">
+            Self-host for free
           </RouteButton>
           <ButtonLink href={site.demoUrl} variant="secondary">
             Live demo
@@ -298,7 +298,7 @@ function PricingPage() {
             price="$5"
             unit="/ server / month"
             note="Or $48 per server per year, 20% off."
-            summary="We run Pyo for you. Your services run on your servers."
+            summary="We run Pyo for you. Bring your own servers."
             action={
               <CloudButton href={`${site.cloudUrl}/signup`}>Get started</CloudButton>
             }
