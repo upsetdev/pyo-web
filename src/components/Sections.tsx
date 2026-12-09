@@ -4,13 +4,13 @@ import type { ReactNode } from "react";
 import { site } from "~/config/site";
 import { COMPETITORS } from "~/data/versus";
 import { CommandPill } from "./CopyCommand";
+import { AgentPill } from "./AgentPill";
 import { GithubIcon } from "./GithubIcon";
 import { XLogoIcon } from "./XLogoIcon";
 import { Logo } from "./Logo";
-import { AgentPill } from "./AgentPill";
 import { FooterMark } from "./FooterMark";
 
-/** The call to install: one line, the command to copy, and the prompt for a coding agent. */
+/** The call to install: one line, a button that copies the command, the prompt for a coding agent, and the command under them. */
 export function Install() {
   return (
     <section id="install" className="scroll-mt-14 px-5 pt-28 sm:pt-40">
@@ -18,10 +18,19 @@ export function Install() {
         <h2 className="text-balance text-[34px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[52px]">
           Get Pyo running on your server
         </h2>
-        <div className="mt-8 flex max-w-full flex-col items-center gap-3 min-[820px]:flex-row">
-          <CommandPill command={site.setupCommand} />
+        {/* Two columns of one width, so both buttons are as wide as the wider one. */}
+        <div className="mt-8 inline-grid max-w-full grid-cols-1 gap-3 sm:grid-cols-2">
+          <CommandPill command={site.setupCommand} label="Copy command" />
           <AgentPill />
         </div>
+        {/* What the button copies, in full, so it's read before it's run. A
+            phone has no room for it on one line, and no terminal to run it in. */}
+        <code className="mt-4 hidden font-mono text-[13px] leading-relaxed text-muted-foreground sm:block">
+          <span aria-hidden className="select-none opacity-60">
+            ${" "}
+          </span>
+          {site.setupCommand}
+        </code>
       </div>
     </section>
   );

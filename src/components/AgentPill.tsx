@@ -1,14 +1,14 @@
-import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
+import { CheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { AGENT_ICONS } from "./agentIcons";
 
-// "Add Pyo to your agent", as in the dashboard: a pill that copies a prompt
+// As "Add Pyo to your agent" in the dashboard: a pill that copies a prompt
 // for a coding agent. Here there is no Pyo yet, so the prompt asks the agent
 // to install it, and points it at pyo.dev/llms.txt for the steps.
 
 const PROMPT = "Read https://pyo.dev/llms.txt and install Pyo on this machine for me.";
 
-/** A surface of the page. Each agent's mark sits on a white dot, so its own colour reads in both themes. */
+/** A surface of the page: the label, then the agents' marks in the type's own colour, so they read in both themes. The tooltip says when it's copied. */
 export function AgentPill() {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const copy = async () => {
@@ -29,29 +29,23 @@ export function AgentPill() {
   return (
     // The tooltip drops in under the pill on hover or keyboard focus, and stays
     // while it says what happened.
-    <span className="group/pill relative inline-flex">
+    <span className="group/pill relative flex w-full">
       <button
         type="button"
         onClick={() => void copy()}
         aria-label="Copy agent setup prompt"
         aria-describedby="agent-pill-tip"
-        className="inline-flex h-11 items-center gap-3 rounded-full border border-frame-border bg-muted pl-3 pr-4 text-[14px] font-medium text-foreground transition-colors hover:bg-accent"
+        className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-frame-border bg-muted px-5 text-[14px] font-medium text-foreground transition-colors hover:bg-accent"
       >
-        <span className="flex items-center -space-x-1.5" aria-hidden>
+        Onboard your agent
+        {/* The agents it suits, in the type's own colour: flat, after a hairline. */}
+        <span className="ml-0.5 flex items-center gap-2 border-l border-border pl-3 text-muted-foreground" aria-hidden>
           {AGENT_ICONS.map((icon) => (
-            <span key={icon.name} className="flex size-5 items-center justify-center rounded-full bg-white ring-1 ring-black/10">
-              <svg viewBox="0 0 24 24" width={11} height={11} fill={icon.hex}>
-                <path d={icon.path} />
-              </svg>
-            </span>
+            <svg key={icon.name} viewBox="0 0 24 24" width={14} height={14} fill="currentColor">
+              <path d={icon.path} />
+            </svg>
           ))}
         </span>
-        Add Pyo to your agent
-        {state === "copied" ? (
-          <CheckIcon size={16} weight="bold" className="text-muted-foreground" />
-        ) : (
-          <CopyIcon size={16} className="text-muted-foreground" />
-        )}
       </button>
       <span
         id="agent-pill-tip"

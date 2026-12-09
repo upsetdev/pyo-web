@@ -33,8 +33,8 @@ export function CopyCommand({ command }: { command: string }) {
   );
 }
 
-/** A shell command as one pill, in the page's type colour. A click anywhere on it copies it. */
-export function CommandPill({ command }: { command: string }) {
+/** A short pill that copies a shell command. It fills its cell. The command itself is shown beside it, where it's used. */
+export function CommandPill({ command, label }: { command: string; label: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const copy = async () => {
     try {
@@ -49,16 +49,10 @@ export function CommandPill({ command }: { command: string }) {
     <button
       type="button"
       onClick={() => void copy()}
-      aria-label={`Copy the command: ${command}`}
       title={state === "failed" ? "Copying didn't work in this browser. Select the command instead." : undefined}
-      className="inline-flex h-11 max-w-full items-center gap-3 rounded-full bg-foreground pl-5 pr-4 font-mono text-[14px] font-medium text-background transition-opacity hover:opacity-90 active:opacity-80"
+      className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full bg-foreground pl-5 pr-4 text-[14px] font-medium text-background transition-opacity hover:opacity-90 active:opacity-80"
     >
-      <span className="min-w-0 truncate">
-        <span aria-hidden className="select-none opacity-50">
-          ${" "}
-        </span>
-        {command}
-      </span>
+      {label}
       {state === "copied" ? (
         <CheckIcon size={16} weight="bold" className="shrink-0" />
       ) : (
