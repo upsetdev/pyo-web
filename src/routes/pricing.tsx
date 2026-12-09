@@ -291,7 +291,7 @@ function PricingPage() {
               </ButtonLink>
             }
             features={SELF_HOSTED}
-            footer={<CopyCommand command={site.setupCommand} inset />}
+            footer={<CopyCommand command={site.setupCommand} />}
           />
           <Plan
             name="Pyo Cloud"
