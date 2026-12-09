@@ -91,14 +91,12 @@ const each = (n: number, ms: number, s: (i: number) => Partial<State>): Step[] =
 
 type Section = {
   label: string;
-  icon: Icon;
   steps: Step[];
 };
 
 const SECTIONS: Section[] = [
   {
     label: "Ship",
-    icon: RocketLaunchIcon,
     steps: [
       { t: "set", s: { ...START } },
       { t: "wait", ms: 800 },
@@ -131,7 +129,6 @@ const SECTIONS: Section[] = [
   },
   {
     label: "Protect",
-    icon: ShieldCheckIcon,
     steps: [
       { t: "set", s: { visit: false } },
       { t: "wait", ms: 900 },
@@ -151,7 +148,6 @@ const SECTIONS: Section[] = [
   },
   {
     label: "Automate",
-    icon: RobotIcon,
     steps: [
       { t: "wait", ms: 900 },
       { t: "move", to: "nav-sandboxes", from: [640, 460] },
@@ -187,8 +183,7 @@ export function HeroTabs() {
   const [scale, setScale] = useState<number | null>(null);
   const [reduced, setReduced] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+
   const stage = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -202,16 +197,6 @@ export function HeroTabs() {
 
   const measured = scale !== null;
 
-  // The pill sits under the active tab, and moves when it changes. Fonts
-  // change the tabs' widths, so it measures again once they've loaded.
-  useEffect(() => {
-    const place = () => {
-      const el = tabs.current[section];
-      if (el) setPill({ x: el.offsetLeft, w: el.offsetWidth });
-    };
-    place();
-    void document.fonts.ready.then(place);
-  }, [section]);
 
   useEffect(() => {
     if (!measured) return;
@@ -297,39 +282,24 @@ export function HeroTabs() {
         <HeroCopy />
 
         <div className="mt-14 animate-fade-up [animation-delay:120ms]">
-          <div className="flex justify-center">
-            <div
-              role="tablist"
-              aria-label="What Pyo does"
-              className="relative inline-flex rounded-full border border-frame-border bg-muted p-1"
-            >
-              {pill ? (
-                <span
-                  aria-hidden
-                  className="absolute inset-y-1 rounded-full border border-card-border bg-background shadow-[0_1px_2px_rgb(0_0_0/0.06)] transition-[left,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-accent"
-                  style={{ left: pill.x, width: pill.w }}
-                />
-              ) : null}
-              {SECTIONS.map((s, i) => {
-                const on = i === section;
-                return (
-                  <button
-                    key={s.label}
-                    ref={(el) => {
-                      tabs.current[i] = el;
-                    }}
-                    type="button"
-                    role="tab"
-                    aria-selected={on}
-                    onClick={() => pick(i)}
-                    className={`relative inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13.5px] font-medium transition-colors duration-200 sm:px-5 ${on ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                  >
-                    <s.icon size={15} weight={on ? "fill" : "regular"} />
-                    {s.label}
-                  </button>
-                );
-              })}
-            </div>
+          {/* The same tabs as the dashboard tour further down the page. */}
+          <div role="tablist" aria-label="What Pyo does" className="flex gap-6 border-b border-divider">
+            {SECTIONS.map((s, i) => (
+              <button
+                key={s.label}
+                type="button"
+                role="tab"
+                aria-selected={i === section}
+                onClick={() => pick(i)}
+                className={`-mb-px h-11 shrink-0 border-b-2 text-[14px] font-medium transition-colors ${
+                  i === section
+                    ? "border-foreground text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {s.label}
+              </button>
+            ))}
           </div>
 
           <div
