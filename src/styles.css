@@ -1369,13 +1369,3 @@ div[data-state]:is(.fixed.inset-0) {
     display: none;
   }
 }
-
-/* Home hero, variant 4: the active tab's bar, filling over its script. */
-@keyframes hero-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}

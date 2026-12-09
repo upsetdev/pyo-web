@@ -18,8 +18,8 @@ import { BrowserBar, HeroCopy, MiniSite } from "./shared";
 
 // Variant 4: Pyo at work, played by a cursor. Three tabs each run a short
 // script on a drawing of the dashboard: the cursor moves to a part, clicks it,
-// and the screen changes. The active tab's bar fills over its script. Picking
-// a tab plays it from its start, and after the last it starts over.
+// and the screen changes. Picking a tab plays it from its start, and after the
+// last it starts over.
 //
 // The drawing has a fixed size and scales to the page's width, so the cursor
 // can aim at parts by their data-demo name.
@@ -91,12 +91,14 @@ const each = (n: number, ms: number, s: (i: number) => Partial<State>): Step[] =
 
 type Section = {
   label: string;
+  icon: Icon;
   steps: Step[];
 };
 
 const SECTIONS: Section[] = [
   {
     label: "Ship",
+    icon: RocketLaunchIcon,
     steps: [
       { t: "set", s: { ...START } },
       { t: "wait", ms: 800 },
@@ -129,6 +131,7 @@ const SECTIONS: Section[] = [
   },
   {
     label: "Protect",
+    icon: ShieldCheckIcon,
     steps: [
       { t: "set", s: { visit: false } },
       { t: "wait", ms: 900 },
@@ -148,6 +151,7 @@ const SECTIONS: Section[] = [
   },
   {
     label: "Automate",
+    icon: RobotIcon,
     steps: [
       { t: "wait", ms: 900 },
       { t: "move", to: "nav-sandboxes", from: [640, 460] },
@@ -166,14 +170,6 @@ const SECTIONS: Section[] = [
   },
 ];
 
-const length = (steps: Step[]) =>
-  steps.reduce(
-    (ms, s) =>
-      ms +
-      (s.t === "wait" ? s.ms : s.t === "move" ? (s.ms ?? MOVE) + 16 : s.t === "click" ? CLICK : s.t === "hide" ? 200 : 0),
-    0,
-  );
-
 /** Where section n starts: everything before it has played. */
 const stateAt = (n: number) =>
   SECTIONS.slice(0, n)
@@ -185,14 +181,14 @@ type Cursor = { x: number; y: number; shown: boolean; down: boolean; ms: number 
 export function HeroTabs() {
   const [run, setRun] = useState({ from: 0, id: 0 });
   const [section, setSection] = useState(0);
-  /** Counts section starts, so the tab's bar restarts each time. */
-  const [lap, setLap] = useState(0);
   const [state, setState] = useState<State>(START);
   const [cursor, setCursor] = useState<Cursor>({ x: 900, y: 560, shown: false, down: false, ms: 0 });
   const [pressed, setPressed] = useState<string | null>(null);
   const [scale, setScale] = useState<number | null>(null);
   const [reduced, setReduced] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
   const stage = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -205,6 +201,17 @@ export function HeroTabs() {
   }, []);
 
   const measured = scale !== null;
+
+  // The pill sits under the active tab, and moves when it changes. Fonts
+  // change the tabs' widths, so it measures again once they've loaded.
+  useEffect(() => {
+    const place = () => {
+      const el = tabs.current[section];
+      if (el) setPill({ x: el.offsetLeft, w: el.offsetWidth });
+    };
+    place();
+    void document.fonts.ready.then(place);
+  }, [section]);
 
   useEffect(() => {
     if (!measured) return;
@@ -266,7 +273,6 @@ export function HeroTabs() {
         for (let n = from; n < SECTIONS.length; n++) {
           if (dead) return;
           setSection(n);
-          setLap((l) => l + 1);
           setState(stateAt(n));
           for (const step of SECTIONS[n].steps) {
             if (dead) return;
@@ -291,44 +297,44 @@ export function HeroTabs() {
         <HeroCopy />
 
         <div className="mt-14 animate-fade-up [animation-delay:120ms]">
-          <div className="grid grid-cols-3 gap-4 sm:gap-8">
-            {SECTIONS.map((s, i) => {
-              const on = i === section;
-              return (
-                <button
-                  key={s.label}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => pick(i)}
-                  className="group text-left"
-                >
-                  {/* The rule fills while its tab plays. */}
-                  <span aria-hidden className="block h-0.5 overflow-hidden rounded-full bg-border">
-                    {on ? (
-                      <span
-                        key={lap}
-                        className="block size-full origin-left bg-foreground"
-                        style={
-                          reduced
-                            ? undefined
-                            : { animation: `hero-progress ${length(s.steps)}ms linear both` }
-                        }
-                      />
-                    ) : null}
-                  </span>
-                  <span
-                    className={`mt-4 block text-[14px] font-medium transition-colors duration-300 sm:text-[15px] ${on ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}
+          <div className="flex justify-center">
+            <div
+              role="tablist"
+              aria-label="What Pyo does"
+              className="relative inline-flex rounded-full border border-frame-border bg-muted p-1"
+            >
+              {pill ? (
+                <span
+                  aria-hidden
+                  className="absolute inset-y-1 rounded-full border border-card-border bg-background shadow-[0_1px_2px_rgb(0_0_0/0.06)] transition-[left,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-accent"
+                  style={{ left: pill.x, width: pill.w }}
+                />
+              ) : null}
+              {SECTIONS.map((s, i) => {
+                const on = i === section;
+                return (
+                  <button
+                    key={s.label}
+                    ref={(el) => {
+                      tabs.current[i] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => pick(i)}
+                    className={`relative inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13.5px] font-medium transition-colors duration-200 sm:px-5 ${on ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                   >
+                    <s.icon size={15} weight={on ? "fill" : "regular"} />
                     {s.label}
-                  </span>
-                </button>
-              );
-            })}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div
             ref={frame}
-            className="relative mt-8 w-full overflow-hidden"
+            className="relative mt-6 w-full overflow-hidden"
             style={{ aspectRatio: `${W} / ${H}` }}
           >
             <div
