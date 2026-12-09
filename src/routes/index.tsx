@@ -9,6 +9,7 @@ import {
   FeaturesSearch,
 } from "~/components/features/FeatureVariants";
 import { Install } from "~/components/Sections";
+import { StackLogos } from "~/components/StackLogos";
 import { Tour } from "~/components/Tour";
 import { site } from "~/config/site";
 import { seo } from "~/lib/seo";
@@ -74,6 +75,7 @@ function Home() {
   return (
     <main>
       <active.Hero key={active.id} />
+      <StackLogos />
       <nav
         aria-label="Variants"
         className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full border border-card-border bg-popover p-1 shadow-pop"
