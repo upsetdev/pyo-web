@@ -1,12 +1,9 @@
-import { CheckIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { site } from "~/config/site";
 import { ButtonLink, RouteButton } from "../Button";
 
 // What every hero variant shares: the headline, the line under it, the
 // buttons, and a step timer for the picture.
-
-const FACTS = ["Open source", "Free to self-host", "No lock-in"];
 
 export function HeroCopy({ align = "center" }: { align?: "center" | "left" }) {
   const left = align === "left";
@@ -36,16 +33,6 @@ export function HeroCopy({ align = "center" }: { align?: "center" | "left" }) {
           Live demo
         </ButtonLink>
       </div>
-      <ul
-        className={`mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted-foreground ${left ? "" : "justify-center"}`}
-      >
-        {FACTS.map((fact) => (
-          <li key={fact} className="inline-flex items-center gap-1.5">
-            <CheckIcon size={13} weight="bold" className="text-success" />
-            {fact}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
