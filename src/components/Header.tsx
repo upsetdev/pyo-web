@@ -11,7 +11,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { RouteButton } from "./Button";
+import { site } from "~/config/site";
+import { ButtonLink } from "./Button";
 import { GROUPS, iconColor } from "./Features";
 import { GithubLink } from "./GithubLink";
 import { Logo } from "./Logo";
@@ -161,15 +162,14 @@ export function Header() {
             </Link>
           </nav>
         <div className="flex shrink-0 items-center justify-self-end gap-1 lg:gap-1.5">
-          {/* The call to deploy joins the header once the page has scrolled,
-              when the hero's own button is out of view. Its place is kept,
-              so nothing moves when it shows. */}
+          {/* The way to Pyo Cloud joins the header once the page has scrolled.
+              Its place is kept, so nothing moves when it shows. */}
           <div
             className={`mr-1.5 transition-[opacity,visibility] duration-200 ${atTop ? "invisible opacity-0" : ""}`}
           >
-            <RouteButton to="/" hash="install" size="sm">
-              Deploy now
-            </RouteButton>
+            <ButtonLink href={site.cloudUrl} size="sm">
+              Pyo Cloud
+            </ButtonLink>
           </div>
           <GithubLink cramped />
           <button
