@@ -2,8 +2,8 @@
 
 export const site = {
   name: "Pyo",
-  /** Under 60 characters, so search results show all of it. */
-  title: "Pyo: Open-source, self-hosted PaaS for your own infrastructure",
+  /** The home page's heading, and that Pyo is open source. Under 60 characters, so search results show all of it. */
+  title: "Pyo: Open-source agentic infra on hardware you control",
   /** What Pyo is, with no other product named. Under 160 characters, so search results show all of it. */
   description:
     "An open-source, self-hosted PaaS. Deploy apps, databases and sandboxes on your own servers, from the dashboard, the CLI or your AI agent.",
