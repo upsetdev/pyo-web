@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Install } from "~/components/Sections";
 import { PageSky } from "~/components/PageSky";
-import { TemplateGallery } from "~/components/TemplateGallery";
-import { LookSwitch, lookOf } from "~/components/templates/LookSwitch";
 import { TemplateTiles } from "~/components/templates/TemplateTiles";
 import data from "~/data/templates.json";
 import { seo } from "~/lib/seo";
@@ -16,15 +14,12 @@ export const Route = createFileRoute("/templates")({
       title: "One-click templates for your own infrastructure | Pyo",
       description: `${COUNT} ready-to-run templates for Pyo: WordPress, Ghost, MySQL, MongoDB, Grafana, n8n, Ollama and more, on your own infrastructure.`,
     }),
-  validateSearch: lookOf,
   component: TemplatesPage,
 });
 
 function TemplatesPage() {
-  const { look = "after" } = Route.useSearch();
   return (
     <main>
-        <LookSwitch look={look} />
         <PageSky className="max-w-6xl">
           <h1 className="max-w-2xl text-balance text-[36px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[52px]">
             One-click templates
@@ -38,7 +33,7 @@ function TemplatesPage() {
           aria-label="Templates"
           className="mx-auto max-w-6xl px-5 pt-4"
         >
-          {look === "before" ? <TemplateGallery /> : <TemplateTiles />}
+          <TemplateTiles />
         </section>
         <Install />
     </main>
