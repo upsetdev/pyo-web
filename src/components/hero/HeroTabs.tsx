@@ -1,5 +1,7 @@
 import {
+  ArrowsOutIcon,
   ChartBarIcon,
+  ChartLineUpIcon,
   CheckIcon,
   CubeIcon,
   DatabaseIcon,
@@ -30,7 +32,7 @@ const H = 600;
 const MOVE = 600;
 const CLICK = 260;
 
-type Page = "new" | "deploying" | "firewall" | "agent";
+type Page = "new" | "deploying" | "scale" | "agent";
 
 type State = {
   page: Page;
@@ -42,9 +44,13 @@ type State = {
   https: boolean;
   live: boolean;
   visit: boolean;
-  waf: boolean;
-  /** Requests shown on the firewall page. */
-  reqs: number;
+  /** Where the scaling page's CPU is, as an index into CPU. */
+  load: number;
+  auto: boolean;
+  /** Autoscaling's maximum replicas. */
+  max: number;
+  saved: boolean;
+  replicas: number;
   /** Agent lines shown after the first. */
   agent: number;
   preview: boolean;
@@ -59,8 +65,11 @@ const START: State = {
   https: false,
   live: false,
   visit: false,
-  waf: false,
-  reqs: 0,
+  load: 0,
+  auto: false,
+  max: 2,
+  saved: false,
+  replicas: 2,
   agent: 0,
   preview: false,
 };
@@ -130,23 +139,32 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    label: "Protect",
-    icon: ShieldCheckIcon,
+    label: "Scale",
+    icon: ChartLineUpIcon,
     steps: [
       { t: "set", s: { visit: false } },
-      { t: "wait", ms: 900 },
-      { t: "move", to: "nav-firewall", from: [700, 460] },
+      { t: "wait", ms: 700 },
+      { t: "move", to: "nav-scaling", from: [700, 460] },
       { t: "click" },
-      { t: "set", s: { page: "firewall", waf: false, reqs: 0 } },
+      { t: "set", s: { page: "scale", load: 0, auto: false, max: 2, saved: false, replicas: 2 } },
       { t: "hide" },
-      ...each(4, 650, (i) => ({ reqs: i })),
-      { t: "wait", ms: 300 },
-      { t: "move", to: "waf", from: [820, 520] },
+      // Traffic comes in and the two replicas get busy.
+      ...each(4, 550, (i) => ({ load: i })),
+      { t: "move", to: "auto", from: [760, 520] },
       { t: "click" },
-      { t: "set", s: { waf: true } },
+      { t: "set", s: { auto: true } },
+      { t: "wait", ms: 400 },
+      { t: "move", to: "max-plus" },
+      ...[3, 4, 5, 6].flatMap((max): Step[] => [{ t: "click" }, { t: "set", s: { max } }, { t: "wait", ms: 120 }]),
+      { t: "wait", ms: 200 },
+      { t: "move", to: "save-scale" },
+      { t: "click" },
+      { t: "set", s: { saved: true } },
       { t: "hide" },
-      ...each(5, 650, (i) => ({ reqs: 4 + i })),
-      { t: "wait", ms: 2500 },
+      // More replicas, spread over the servers, and the CPU settles.
+      ...each(3, 750, (i) => ({ replicas: 2 + i, load: 4 + i })),
+      { t: "set", s: { load: 8 } },
+      { t: "wait", ms: 2800 },
     ],
   },
   {
@@ -364,6 +382,7 @@ const NAV: { id: string; label: string; icon: Icon }[] = [
   { id: "overview", label: "Overview", icon: SquaresFourIcon },
   { id: "deploy", label: "Deployments", icon: RocketLaunchIcon },
   { id: "databases", label: "Databases", icon: DatabaseIcon },
+  { id: "scaling", label: "Scaling", icon: ArrowsOutIcon },
   { id: "firewall", label: "Firewall", icon: ShieldCheckIcon },
   { id: "sandboxes", label: "Sandboxes", icon: CubeIcon },
   { id: "analytics", label: "Analytics", icon: ChartBarIcon },
@@ -374,7 +393,7 @@ const press = (pressed: string | null, id: string) =>
   `transition-transform duration-75 ease-out ${pressed === id ? "scale-[0.97]" : ""}`;
 
 function Dashboard({ s, pressed }: { s: State; pressed: string | null }) {
-  const nav = s.page === "firewall" ? "firewall" : s.page === "agent" ? "sandboxes" : "deploy";
+  const nav = s.page === "scale" ? "scaling" : s.page === "agent" ? "sandboxes" : "deploy";
   return (
     <div
       className="flex size-full flex-col rounded-t-2xl border-x border-t border-frame-border bg-muted"
@@ -411,7 +430,7 @@ function Dashboard({ s, pressed }: { s: State; pressed: string | null }) {
         <main className="relative min-w-0 flex-1 overflow-hidden rounded-tl-xl border-l border-t border-frame-border bg-canvas">
           {s.page === "new" ? <NewService s={s} pressed={pressed} /> : null}
           {s.page === "deploying" ? <Deploying s={s} pressed={pressed} /> : null}
-          {s.page === "firewall" ? <Firewall s={s} pressed={pressed} /> : null}
+          {s.page === "scale" ? <Scale s={s} pressed={pressed} /> : null}
           {s.page === "agent" ? <Agent s={s} pressed={pressed} /> : null}
           <Popup open={s.page === "deploying" && s.visit} url="shop.example.com" />
           <Popup open={s.page === "agent" && s.preview} url="3000-k2f9.sandbox.example.com" />
@@ -586,89 +605,131 @@ function StepDot({ done, now }: { done: boolean; now: boolean }) {
   );
 }
 
-/** Before the firewall is on: index 2 is an attack that gets through. */
-const REQUESTS: { method: string; path: string; attack?: string }[] = [
-  { method: "GET", path: "/" },
-  { method: "GET", path: "/products" },
-  { method: "POST", path: "/login?user=' OR 1=1--", attack: "SQL injection" },
-  { method: "GET", path: "/products/42" },
-  { method: "GET", path: "/cart" },
-  { method: "GET", path: "/.env", attack: "Blocked path" },
-  { method: "POST", path: "/checkout" },
-  { method: "GET", path: "/search?q=<script>", attack: "Cross-site scripting" },
-  { method: "GET", path: "/" },
-];
-/** Requests from here on arrive with the firewall on. */
-const WAF_FROM = 4;
+/** The CPU of shop's replicas, in %: busy as traffic comes in, calm once it scales. */
+const CPU = [31, 48, 67, 84, 92, 76, 61, 49, 41];
+/** What the chart shows before the scaling page's own numbers. */
+const EARLIER = [24, 27, 22, 26, 29, 25, 28, 23, 27, 30];
+const SERVERS = ["server-1", "server-2", "server-3"];
 
-function Firewall({ s, pressed }: { s: State; pressed: string | null }) {
-  const shown = REQUESTS.slice(0, s.reqs).map((r, i) => ({ ...r, i }));
-  const blocked = shown.filter((r) => r.attack && r.i >= WAF_FROM).length;
+function Scale({ s, pressed }: { s: State; pressed: string | null }) {
+  const cpu = CPU[s.load];
+  const bars = [...EARLIER, ...CPU.slice(0, s.load + 1)].slice(-14);
+  const hot = cpu >= 80;
   return (
-    <div className="px-8 pt-7 text-[13px]">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-[19px] font-semibold tracking-tight">Firewall</p>
-          <p className="mt-1 text-muted-foreground">Checks every request to shop before it gets in.</p>
+    <div className="grid h-full grid-cols-[minmax(0,1fr)_300px] gap-5 px-7 pt-7 text-[13px]">
+      <div className="min-w-0">
+        <p className="text-[19px] font-semibold tracking-tight">shop</p>
+        <p className="mt-1 text-muted-foreground">Replicas run across your servers.</p>
+
+        <div className="mt-5 rounded-xl border border-frame-border bg-muted p-4">
+          <div className="flex items-baseline justify-between">
+            <span className="text-[12px] text-muted-foreground">CPU</span>
+            <span className={`text-[16px] font-semibold tabular-nums transition-colors ${hot ? "text-warning" : ""}`}>
+              {cpu}%
+            </span>
+          </div>
+          <div className="mt-3 flex h-24 items-end gap-1.5">
+            {bars.map((v, i) => (
+              <span
+                key={i}
+                className={`flex-1 rounded-[3px] transition-[height,background-color] duration-500 ${v >= 80 ? "bg-warning/80" : "bg-primary/60"}`}
+                style={{ height: `${v}%` }}
+              />
+            ))}
+          </div>
         </div>
-        <span
-          data-demo="waf"
-          className={`flex h-9 items-center gap-2.5 rounded-full border border-frame-border bg-muted pl-2 pr-3.5 font-medium ${press(pressed, "waf")}`}
-        >
-          <span
-            className={`flex h-5 w-9 items-center rounded-full p-0.5 transition-colors duration-200 ${s.waf ? "bg-success" : "bg-foreground/20"}`}
-          >
-            <span
-              className={`size-4 rounded-full bg-white transition-transform duration-200 ${s.waf ? "translate-x-4" : ""}`}
-            />
-          </span>
-          {s.waf ? "On" : "Off"}
-        </span>
-      </div>
-      <div className="mt-5 grid grid-cols-3 gap-3">
-        <Tile label="Requests today" value={(1284 + s.reqs).toLocaleString("en-US")} />
-        <Tile label="Attacks blocked" value={String(blocked)} tone={blocked ? "text-[var(--series-3)]" : ""} />
-        <Tile label="Rules" value={s.waf ? "OWASP Core Rule Set" : "None"} />
-      </div>
-      <div className="mt-5 overflow-hidden rounded-xl border border-frame-border">
-        <div className="grid grid-cols-[70px_1fr_190px] bg-muted px-3.5 py-2 text-[12px] text-muted-foreground">
-          <span>Method</span>
-          <span>Path</span>
-          <span>Result</span>
-        </div>
-        <ul className="h-[220px] divide-y divide-divider">
-          {[...shown].reverse().slice(0, 6).map((r) => {
-            const through = r.attack && r.i < WAF_FROM;
-            const stopped = r.attack && r.i >= WAF_FROM;
+
+        <div className="mt-4 grid grid-cols-3 gap-3">
+          {SERVERS.map((server, si) => {
+            const here = Array.from({ length: s.replicas }, (_, r) => r).filter((r) => r % SERVERS.length === si);
             return (
-              <li
-                key={r.i}
-                className={`grid animate-fade-up grid-cols-[70px_1fr_190px] items-center px-3.5 py-2 font-mono text-[12px] ${through ? "bg-warning/[0.08]" : ""}`}
-              >
-                <span className="text-muted-foreground">{r.method}</span>
-                <span className="truncate pr-3">{r.path}</span>
-                <span
-                  className={`font-sans text-[12.5px] ${stopped ? "text-[var(--series-3)]" : through ? "text-warning" : "text-muted-foreground"}`}
-                >
-                  {stopped ? `403 · ${r.attack}` : through ? `200 · ${r.attack} got in` : "200"}
-                </span>
-              </li>
+              <div key={server} className="rounded-xl border border-frame-border bg-muted p-3.5">
+                <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
+                  <HardDrivesIcon size={13} /> {server}
+                </p>
+                <div className="mt-3 flex h-6 gap-1.5">
+                  {here.map((r) => (
+                    <span
+                      key={r}
+                      className={`size-6 animate-fade-up rounded-md ${r >= 2 ? "bg-success/70" : "bg-primary/70"}`}
+                    />
+                  ))}
+                </div>
+                <p className="mt-2.5 text-[12px] text-muted-foreground">
+                  {here.length} {here.length === 1 ? "replica" : "replicas"}
+                </p>
+              </div>
             );
           })}
-        </ul>
+        </div>
+      </div>
+
+      {/* As the dashboard's Scale dialog. */}
+      <div className="self-start rounded-xl border border-frame-border bg-muted p-4">
+        <p className="text-[15px] font-semibold">Scale shop</p>
+        <div className="mt-4 flex items-start gap-3">
+          <span
+            data-demo="auto"
+            className={`mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${s.auto ? "bg-primary" : "bg-foreground/20"} ${press(pressed, "auto")}`}
+          >
+            <span className={`size-4 rounded-full bg-white transition-transform duration-200 ${s.auto ? "translate-x-4" : ""}`} />
+          </span>
+          <span>
+            <span className="block font-medium">Autoscale</span>
+            <span className="mt-0.5 block text-[12px] text-muted-foreground">
+              Add and remove replicas as CPU use changes.
+            </span>
+          </span>
+        </div>
+        <div
+          className={`grid transition-[grid-template-rows,opacity] duration-300 ${s.auto ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              <Stepper label="Minimum" value="2" />
+              <Stepper label="Maximum" value={String(s.max)} plus="max-plus" pressed={pressed} />
+              <Stepper label="CPU target" value="70%" />
+            </div>
+          </div>
+        </div>
+        <div className="mt-4 flex items-center justify-end border-t border-frame-border pt-3">
+          {s.saved ? (
+            <span className="inline-flex h-8 items-center gap-1.5 text-[12.5px] text-success">
+              <CheckIcon size={13} weight="bold" /> Autoscaling, 2 to {s.max} replicas
+            </span>
+          ) : (
+            <span
+              data-demo="save-scale"
+              className={`btn-emerge inline-flex h-8 items-center rounded-full px-4 text-[12.5px] font-medium text-primary-foreground ${press(pressed, "save-scale")} ${s.auto ? "" : "opacity-50"}`}
+            >
+              {s.auto ? "Save autoscaling" : "Scale to 2"}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
-function Tile({ label, value, tone = "" }: { label: string; value: string; tone?: string }) {
+function Stepper({ label, value, plus, pressed = null }: { label: string; value: string; plus?: string; pressed?: string | null }) {
   return (
-    <div className="rounded-xl border border-frame-border bg-muted px-3.5 py-3">
-      <p className="text-[12px] text-muted-foreground">{label}</p>
-      <p className={`mt-1 truncate text-[16px] font-semibold ${tone}`}>{value}</p>
+    <div>
+      <p className="text-[11.5px] text-muted-foreground">{label}</p>
+      <div className="mt-1.5 flex h-8 items-center justify-between rounded-lg border border-frame-border bg-canvas pl-2.5 pr-1">
+        <span className="font-medium tabular-nums">{value}</span>
+        {plus ? (
+          <span
+            data-demo={plus}
+            className={`flex size-6 items-center justify-center rounded-md bg-accent text-[13px] text-foreground ${press(pressed, plus)}`}
+          >
+            +
+          </span>
+        ) : null}
+      </div>
     </div>
   );
 }
+
 
 const AGENT: { tool?: string; text: string; aside?: string }[] = [
   { text: "Run the tests on PR #42 and send me a preview." },
