@@ -1,5 +1,5 @@
 import {
-  ArrowsOutIcon,
+  ArrowsOutSimpleIcon,
   ChartBarIcon,
   CheckIcon,
   CubeIcon,
@@ -139,7 +139,7 @@ const SECTIONS: Section[] = [
   },
   {
     label: "Scale",
-    icon: ArrowsOutIcon,
+    icon: ArrowsOutSimpleIcon,
     steps: [
       { t: "set", s: { visit: false } },
       { t: "wait", ms: 700 },
@@ -381,7 +381,7 @@ const NAV: { id: string; label: string; icon: Icon }[] = [
   { id: "overview", label: "Overview", icon: SquaresFourIcon },
   { id: "deploy", label: "Deployments", icon: RocketLaunchIcon },
   { id: "databases", label: "Databases", icon: DatabaseIcon },
-  { id: "scaling", label: "Scaling", icon: ArrowsOutIcon },
+  { id: "scaling", label: "Scaling", icon: ArrowsOutSimpleIcon },
   { id: "firewall", label: "Firewall", icon: ShieldCheckIcon },
   { id: "sandboxes", label: "Sandboxes", icon: CubeIcon },
   { id: "analytics", label: "Analytics", icon: ChartBarIcon },
