@@ -158,10 +158,15 @@ export function Footer() {
             </li>
           ))}
         </FooterColumn>
-        <FooterColumn title="Company">
+        <FooterColumn title="Pyo">
+          {/* About is upset.dev's page: it makes Pyo. */}
+          <li>
+            <a href="https://upset.dev/about" className={FOOTER_LINK}>
+              About
+            </a>
+          </li>
           {(
             [
-              ["About", "/about"],
               ["Contact", "/contact"],
               ["Terms", "/terms"],
               ["Privacy", "/privacy"],
