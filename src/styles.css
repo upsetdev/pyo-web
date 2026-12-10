@@ -1433,3 +1433,20 @@ div[data-state]:is(.fixed.inset-0) {
     transform: scaleX(1);
   }
 }
+
+/* The cursor demo's firstdeploy celebration, as in the dashboard. */
+@keyframes hero-confetti {
+  0% {
+    transform: translate3d(0, -16px, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift, 0px), 230px, 0) rotate(var(--spin, 360deg));
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-confetti {
+    display: none;
+  }
+}

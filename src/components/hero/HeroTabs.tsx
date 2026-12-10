@@ -1,23 +1,39 @@
 import {
+  ArrowLeftIcon,
+  ArrowUpRightIcon,
   ArrowClockwiseIcon,
   ArrowsOutSimpleIcon,
+  CheckCircleIcon,
+  CircleNotchIcon,
+  CaretDownIcon,
   ChartBarIcon,
   CheckIcon,
+  CopyIcon,
+  CpuIcon,
+  DatabaseIcon,
   CubeIcon,
   DotsThreeIcon,
-  DatabaseIcon,
   GitBranchIcon,
+  GlobeIcon,
   HardDrivesIcon,
+  HeartbeatIcon,
+  InfoIcon,
+  PlugsIcon,
   RobotIcon,
+  MagnifyingGlassIcon,
   RocketLaunchIcon,
   ShieldCheckIcon,
+  ScrollIcon,
+  SparkleIcon,
   SquaresFourIcon,
   StackIcon,
   type Icon,
 } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import data from "~/data/templates.json";
 import { GithubIcon } from "../GithubIcon";
 import { Logo } from "../Logo";
+import { TemplateLogo } from "../TemplateLogo";
 import { BrowserBar, MiniSite } from "./shared";
 
 // Pyo at work, played by a cursor, as a section under the stack logos. Three
@@ -35,16 +51,14 @@ const H = 600;
 const MOVE = 600;
 const CLICK = 260;
 
-type Page = "new" | "deploying" | "scale" | "agent";
+type Page = "start" | "configure" | "deploying" | "scale" | "agent";
 
 type State = {
   page: Page;
-  repo: boolean;
-  db: boolean;
-  /** Build log lines shown. */
+  /** Characters of the repository URL typed on the start screen. */
+  typed: number;
+  /** Deployment log lines shown. */
   log: number;
-  dbReady: boolean;
-  https: boolean;
   live: boolean;
   visit: boolean;
   /** Where the scaling page's CPU is, as an index into CPU. */
@@ -64,12 +78,9 @@ type State = {
 };
 
 const START: State = {
-  page: "new",
-  repo: false,
-  db: false,
+  page: "start",
+  typed: 0,
   log: 0,
-  dbReady: false,
-  https: false,
   live: false,
   visit: false,
   load: 0,
@@ -90,14 +101,32 @@ type Step =
   | { t: "click" }
   | { t: "hide" };
 
-const BUILD_LOG = [
-  "Cloning acme/shop at a1b2c3d",
-  "Found a Dockerfile",
-  "RUN npm ci",
-  "RUN npm run build",
-  "Image built in 41 s",
-  "Starting 2 replicas on server-1",
-  "Health check passed",
+/** What gets typed into the start screen's field. */
+const REPO_URL = "github.com/acme/shop";
+
+/** The deployment's log, as the dashboard shows it: when, who, and what. */
+const DEPLOY_LOG: { at: string; source: string; message: string }[] = [
+  { at: "14:32:07.102", source: "git", message: "Fetching https://github.com/acme/shop (main)" },
+  { at: "14:32:08.410", source: "git", message: "Checked out a1b2c3d" },
+  { at: "14:32:10.026", source: "buildkit", message: "Loading Dockerfile from context ." },
+  { at: "14:32:12.880", source: "buildkit", message: "#2 [internal] load metadata for base image" },
+  { at: "14:32:19.204", source: "buildkit", message: "#5 [deps 2/4] COPY package files (cached)" },
+  { at: "14:32:26.571", source: "buildkit", message: "#7 [build 3/4] RUN npm run build" },
+  { at: "14:32:33.918", source: "buildkit", message: "#9 [runtime 4/4] COPY --from=build /app/dist ./dist" },
+  { at: "14:32:36.440", source: "buildkit", message: "#10 exporting layers done" },
+  { at: "14:32:39.005", source: "registry", message: "Pushing ghcr.io/acme/shop:a1b2c3d" },
+  { at: "14:32:41.377", source: "registry", message: "Pushed digest sha256:9f2c41ab7e03" },
+  { at: "14:32:43.612", source: "kube", message: "apply deployment/shop -n storefront" },
+  { at: "14:32:44.208", source: "kube", message: "apply service/shop (8080/TCP)" },
+  { at: "14:32:44.901", source: "kube", message: "apply ingressroute/shop (shop.example.com)" },
+  { at: "14:32:46.317", source: "scheduler", message: "Assigned storefront/shop-7d9f-x2k4p to server-1" },
+  { at: "14:32:47.050", source: "kubelet", message: 'Pulling image "ghcr.io/acme/shop:a1b2c3d"' },
+  { at: "14:32:48.862", source: "kubelet", message: "Successfully pulled image in 1.8s" },
+  { at: "14:32:49.144", source: "kubelet", message: "Created container shop" },
+  { at: "14:32:49.690", source: "kubelet", message: "Started container shop" },
+  { at: "14:32:50.201", source: "pyo", message: "Readiness probe: HTTP GET :8080/" },
+  { at: "14:32:51.030", source: "pyo", message: "0/1 replicas ready" },
+  { at: "14:32:52.446", source: "pyo", message: "1/1 replicas ready" },
 ];
 
 /** Set something, then wait: one line of a log at a time. */
@@ -119,25 +148,29 @@ const SECTIONS: Section[] = [
     icon: RocketLaunchIcon,
     steps: [
       { t: "set", s: { ...START } },
-      { t: "wait", ms: 800 },
-      { t: "move", to: "repo-shop", from: [900, 560] },
+      { t: "wait", ms: 700 },
+      { t: "move", to: "import", from: [900, 560] },
       { t: "click" },
-      { t: "set", s: { repo: true } },
+      { t: "wait", ms: 250 },
+      ...each(REPO_URL.length, 55, (i) => ({ typed: i })),
       { t: "wait", ms: 350 },
-      { t: "move", to: "db" },
+      { t: "move", to: "continue" },
       { t: "click" },
-      { t: "set", s: { db: true } },
-      { t: "wait", ms: 350 },
+      { t: "set", s: { page: "configure" } },
+      { t: "hide" },
+      { t: "wait", ms: 650 },
       { t: "move", to: "deploy" },
       { t: "click" },
       { t: "set", s: { page: "deploying" } },
       { t: "hide" },
       { t: "wait", ms: 300 },
-      ...each(BUILD_LOG.length, 420, (i) => ({ log: i })),
-      { t: "set", s: { dbReady: true } },
-      { t: "wait", ms: 600 },
-      { t: "set", s: { https: true } },
-      { t: "wait", ms: 600 },
+      ...each(10, 300, (i) => ({ log: i })),
+      { t: "wait", ms: 550 },
+      ...each(3, 350, (i) => ({ log: 10 + i })),
+      { t: "wait", ms: 450 },
+      ...each(4, 350, (i) => ({ log: 13 + i })),
+      { t: "wait", ms: 450 },
+      ...each(4, 350, (i) => ({ log: 17 + i })),
       { t: "set", s: { live: true } },
       { t: "wait", ms: 800 },
       { t: "move", to: "visit", from: [900, 580] },
@@ -493,7 +526,8 @@ function Dashboard({ s, pressed }: { s: State; pressed: string | null }) {
           ))}
         </nav>
         <main className="relative min-w-0 flex-1 overflow-hidden rounded-tl-xl border-l border-t border-frame-border bg-canvas">
-          {s.page === "new" ? <NewService s={s} pressed={pressed} /> : null}
+          {s.page === "start" ? <StartService s={s} pressed={pressed} /> : null}
+          {s.page === "configure" ? <ConfigureService pressed={pressed} /> : null}
           {s.page === "deploying" ? <Deploying s={s} pressed={pressed} /> : null}
           {s.page === "scale" ? <Scale s={s} pressed={pressed} /> : null}
           {s.page === "agent" ? <Agent s={s} pressed={pressed} /> : null}
@@ -517,156 +551,290 @@ function Popup({ open, url }: { open: boolean; url: string }) {
   );
 }
 
-const REPOS = [
-  { id: "shop", name: "acme/shop", when: "2 hours ago" },
-  { id: "blog", name: "acme/blog", when: "3 days ago" },
-  { id: "api", name: "acme/api", when: "2 weeks ago" },
-];
+const TILE_IDS = ["n8n", "wordpress", "ollama", "grafana", "mongodb", "ghost", "prometheus", "uptime-kuma"];
+const tile = (id: string) => data.templates.find((t) => t.id === id);
 
-function NewService({ s, pressed }: { s: State; pressed: string | null }) {
+/** As the wizard's start screen: one field for a repository or an image. */
+function StartService({ s, pressed }: { s: State; pressed: string | null }) {
+  const typed = REPO_URL.slice(0, s.typed);
   return (
-    <div className="mx-auto max-w-[500px] pt-9 text-[13px]">
-      <p className="text-[19px] font-semibold tracking-tight">Deploy a service</p>
-      <p className="mt-1 text-muted-foreground">From a repository, onto your own servers.</p>
-      <p className="mt-6 text-[12px] font-medium text-muted-foreground">Repository</p>
-      <div className="mt-2 divide-y divide-divider overflow-hidden rounded-xl border border-frame-border">
-        {REPOS.map((r) => {
-          const on = r.id === "shop" && s.repo;
-          return (
-            <div
-              key={r.id}
-              data-demo={`repo-${r.id}`}
-              className={`flex h-11 items-center gap-3 px-3.5 transition-colors ${on ? "bg-primary/[0.07]" : ""}`}
-            >
-              <span
-                className={`flex size-4 items-center justify-center rounded-full border transition-colors duration-150 ${on ? "border-primary bg-primary" : "border-border-strong"}`}
-              >
-                <span className={`size-1.5 rounded-full bg-white transition-transform duration-150 ${on ? "scale-100" : "scale-0"}`} />
-              </span>
-              <GithubIcon size={14} />
-              <span className="flex-1 font-medium">{r.name}</span>
-              <span className="text-[12px] text-muted-foreground">{r.when}</span>
+    <div className="mx-auto max-w-[560px] px-2 pt-8 text-[13px]">
+      <p className="text-[22px] font-semibold tracking-tight">Deploy something new</p>
+      <p className="mt-1.5 text-muted-foreground">Paste a repository or an image, or pick a template.</p>
+      <div className="mt-6 flex items-stretch gap-2">
+        <div
+          data-demo="import"
+          className={`flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl border px-3.5 transition-[border-color,box-shadow] duration-150 ${s.typed > 0 ? "border-primary/60 shadow-[0_0_0_3px_hsl(var(--primary)/0.15)]" : "border-input bg-field shadow-field"}`}
+        >
+          <GithubIcon size={15} />
+          <span className={`min-w-0 truncate font-mono text-[12.5px] ${s.typed ? "text-foreground" : "text-muted-foreground"}`}>
+            {typed || "Repository URL or image"}
+          </span>
+          {s.typed > 0 && s.typed < REPO_URL.length ? <span className="h-4 w-px shrink-0 animate-pulse bg-primary" /> : null}
+        </div>
+        <span
+          data-demo="continue"
+          className={`btn-emerge inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-5 font-medium text-primary-foreground ${press(pressed, "continue")}`}
+        >
+          Continue →
+        </span>
+      </div>
+      <p className={`mt-2.5 text-[12px] text-muted-foreground transition-opacity duration-300 ${s.typed ? "opacity-100" : "opacity-0"}`}>
+        A repository is built with its Dockerfile, or the framework detected.
+      </p>
+
+      <p className="mt-10 text-[15px] font-semibold tracking-tight">Start from a template</p>
+      <div className="mt-3 grid grid-cols-4 gap-2.5">
+        {TILE_IDS.map((id) => {
+          const t = tile(id);
+          return t ? (
+            <div key={id} className="flex flex-col gap-2.5 rounded-xl border border-frame-border bg-muted p-3">
+              <TemplateLogo template={t} />
+              <span className="truncate text-[12px] font-medium">{t.name}</span>
             </div>
-          );
+          ) : null;
         })}
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <Field label="Branch" icon={GitBranchIcon} value="main" />
-        <Field label="Server" icon={HardDrivesIcon} value="server-1 · your VPS" />
-      </div>
-      <div
-        data-demo="db"
-        className={`mt-4 flex h-11 items-center gap-3 rounded-xl border border-frame-border px-3.5 ${press(pressed, "db")}`}
-      >
-        <span
-          className={`flex size-4 items-center justify-center rounded-[5px] border transition-colors duration-150 ${s.db ? "border-primary bg-primary text-white" : "border-border-strong"}`}
-        >
-          {s.db ? <CheckIcon size={10} weight="bold" /> : null}
-        </span>
-        <DatabaseIcon size={15} className="text-[var(--icon-pink)]" />
-        <span className="flex-1 font-medium">Add a Postgres database</span>
-        <span className="text-[12px] text-muted-foreground">Backed up daily</span>
-      </div>
-      <div className="mt-5 flex justify-end">
-        <span
-          data-demo="deploy"
-          className={`btn-emerge inline-flex h-9 items-center rounded-full px-5 font-medium text-primary-foreground ${press(pressed, "deploy")}`}
-        >
-          Deploy
-        </span>
-      </div>
     </div>
   );
 }
 
-function Field({ label, icon: FieldIcon, value }: { label: string; icon: Icon; value: string }) {
+/** As the wizard's configure screen: what it runs, where, and how. */
+function ConfigureService({ pressed }: { pressed: string | null }) {
+  const rows: [Icon, string, string, ...ReactNode[]][] = [
+    [GitBranchIcon, "Build", "main @a1b2c3d", <RowBadge>Dockerfile</RowBadge>],
+    [CpuIcon, "Resources", "0.25 vCPU", <RowBadge>512 MiB</RowBadge>, <RowBadge>1 replica</RowBadge>],
+    [HeartbeatIcon, "Health check", "HTTP / on 8080"],
+    [GlobeIcon, "Domains", "shop.example.com"],
+    [PlugsIcon, "Networking", "Private", <RowBadge>8080/HTTP</RowBadge>],
+  ];
   return (
-    <div>
-      <p className="text-[12px] font-medium text-muted-foreground">{label}</p>
-      <div className="mt-2 flex h-10 items-center gap-2 rounded-xl border border-frame-border px-3">
-        <FieldIcon size={14} className="text-muted-foreground" />
-        {value}
+    <div className="mx-auto max-w-[560px] px-2 pt-4 text-[13px]">
+      <span className="inline-flex h-6 items-center gap-1.5 text-[12.5px] text-muted-foreground">
+        <ArrowLeftIcon size={12} /> Back
+      </span>
+      <p className="mt-1.5 text-[21px] font-semibold leading-tight tracking-tight">Deploy acme/shop</p>
+      <p className="mt-0.5 flex items-center gap-2 text-[12.5px] text-muted-foreground">
+        main <RowBadge>Dockerfile</RowBadge>
+      </p>
+
+      <div className="mt-3 rounded-xl border border-frame-border bg-muted px-3.5 py-2.5">
+        <p className="text-[12px] font-medium text-muted-foreground">Name</p>
+        <p className="mt-1 flex h-8 items-center rounded-lg border border-frame-border bg-canvas px-3 font-mono text-[12.5px]">shop</p>
+        <p className="mt-1.5 text-[12.5px] text-muted-foreground">
+          In project <span className="font-medium text-foreground">Storefront</span>
+        </p>
+      </div>
+
+      <div className="mt-2 overflow-hidden rounded-xl border border-frame-border bg-muted">
+        <RowLine icon={HardDrivesIcon} title="Where it runs" summary="Runs on server-1" />
+        {rows.map(([icon, title, summary, ...badges]) => (
+          <RowLine key={title} icon={icon} title={title} summary={summary} badges={badges} />
+        ))}
+      </div>
+
+      <div
+        data-demo="deploy"
+        className={`btn-emerge mt-3 flex h-10 items-center justify-center gap-2 rounded-full text-[13.5px] font-medium text-primary-foreground ${press(pressed, "deploy")}`}
+      >
+        <RocketLaunchIcon size={15} weight="fill" /> Deploy shop
       </div>
     </div>
   );
 }
 
+function RowBadge({ children }: { children: ReactNode }) {
+  return <span className="rounded-md bg-accent px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">{children}</span>;
+}
+
+function RowLine({ icon: RowIcon, title, summary, badges = [] }: { icon: Icon; title: string; summary: string; badges?: ReactNode[] }) {
+  return (
+    <div className="flex h-8 items-center gap-2.5 border-b border-divider px-3.5 text-[12.5px] last:border-b-0">
+      <RowIcon size={14} className="shrink-0 text-muted-foreground" />
+      <span className="w-[168px] shrink-0 truncate font-medium">{title}</span>
+      <span className="flex min-w-0 flex-1 items-center gap-1.5 text-muted-foreground">
+        <span className="truncate">{summary}</span>
+        {badges.map((badge, i) => (
+          <span key={i} className="shrink-0">
+            {badge}
+          </span>
+        ))}
+      </span>
+      <CaretDownIcon size={12} className="shrink-0 text-muted-foreground" />
+    </div>
+  );
+}
+
+/** Where the rollout is, by the lines so far: the stages as three steps. */
+function phaseAt(count: number): [string, string] {
+  if (count <= 8) return ["Building…", "Step 1 of 3: Build"];
+  if (count <= 10) return ["Pushing image…", "Step 1 of 3: Build"];
+  if (count <= 13) return ["Applying settings…", "Step 2 of 3: Deploy"];
+  if (count === 14) return ["Finding a server…", "Step 2 of 3: Deploy"];
+  if (count <= 16) return ["Pulling image…", "Step 2 of 3: Deploy"];
+  if (count <= 18) return ["Starting…", "Step 2 of 3: Deploy"];
+  return ["Running health check…", "Step 3 of 3: Health check"];
+}
+
+const CONFETTI = Array.from({ length: 26 }, (_, i) => ({
+  left: (i * 37 + 11) % 100,
+  delay: (i % 7) * 0.12,
+  drift: ((i * 53) % 120) - 60,
+  spin: 360 + ((i * 71) % 540),
+  color: ["#3b82f6", "#22c55e", "#eab308", "#ec4899", "#a855f7", "#f97316"][i % 6],
+  w: 5 + (i % 4),
+  h: 7 + (i % 3) * 2,
+}));
+
+/** As the dashboard's deployment page: the status, then the logs. */
 function Deploying({ s, pressed }: { s: State; pressed: string | null }) {
-  const built = s.log >= BUILD_LOG.length;
-  const steps: { label: string; done: boolean; now: boolean; body?: ReactNode }[] = [
-    {
-      label: "Build shop from main",
-      done: built,
-      now: !built,
-      body: (
+  const [title, step] = phaseAt(s.log);
+  const secs = Math.min(42, s.log * 2);
+  const lines = DEPLOY_LOG.slice(0, s.log).slice(-8);
+  return (
+    <div className="relative h-full px-7 pt-6 text-[13px]">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex items-center gap-3">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-accent text-[var(--series-3)]">
+              <CubeIcon size={18} />
+            </span>
+            <span>
+              <span className="block text-[20px] font-semibold leading-tight tracking-tight">shop</span>
+              <span className="block font-mono text-[12px] text-muted-foreground">shop.example.com ↗</span>
+            </span>
+          </div>
+          <p className="mt-2.5 flex items-center gap-3 text-[12.5px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 text-foreground">
+              <span className={`size-1.5 rounded-full ${s.live ? "bg-success" : "animate-pulse bg-warning"}`} />
+              {s.live ? "Running" : "Deploying"}
+            </span>
+            <span>Storefront</span>
+            <span className="rounded-md bg-accent px-1.5 py-0.5 text-[11.5px]">acme</span>
+            {s.live ? <span>Deployed just now</span> : null}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className={`inline-flex h-8 items-center rounded-full px-3.5 text-[12.5px] font-medium ${s.live ? "btn-emerge text-primary-foreground" : "border border-input bg-card"}`}>
+            <RocketLaunchIcon size={13} /> {s.live ? "Deploy" : "View rollout"}
+          </span>
+          <span className={`inline-flex h-8 items-center gap-1.5 rounded-full border border-input bg-card px-3.5 text-[12.5px] font-medium ${s.live ? "" : "opacity-50"}`}>
+            <ArrowClockwiseIcon size={13} /> Restart
+          </span>
+          <span className={`inline-flex h-8 items-center gap-1.5 rounded-full border border-input bg-card px-3.5 text-[12.5px] font-medium ${s.live ? "" : "opacity-50"}`}>
+            <ArrowsOutSimpleIcon size={13} /> Scale
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-4 flex gap-5 border-b border-divider text-[12.5px]">
+        {["Overview", "Deployments", "Logs", "Environment", "Domains", "Settings"].map((tab, i) => (
+          <span key={tab} className={`-mb-px border-b-2 pb-2 ${i === 1 ? "border-foreground font-medium" : "border-transparent text-muted-foreground"}`}>
+            {tab}
+            {tab === "Deployments" ? <span className="ml-1 text-muted-foreground">1</span> : null}
+          </span>
+        ))}
+      </div>
+
+      <p className="mt-3 flex items-center gap-2 text-[12.5px] text-muted-foreground">
+        <GithubIcon size={13} />
+        <span className="font-medium text-foreground">github.com/acme/shop</span> main
+        <span className="font-mono text-[12px]">a1b2c3d</span>
+        <span className="rounded-md bg-accent px-1.5 py-0.5 text-[11.5px]">Manual by You · just now</span>
+      </p>
+
+      {s.live ? (
+        <div className="relative mt-4 overflow-hidden rounded-2xl border border-success/30 bg-success/[0.08] px-5 py-4">
+          <span aria-hidden className="hero-confetti pointer-events-none absolute inset-0">
+            {CONFETTI.map((c, i) => (
+              <span
+                key={i}
+                className="absolute top-0 rounded-[2px]"
+                style={{
+                  left: `${c.left}%`,
+                  width: c.w,
+                  height: c.h,
+                  background: c.color,
+                  animation: `hero-confetti 2.2s ${c.delay}s ease-out forwards`,
+                  opacity: 0,
+                  ["--drift" as string]: `${c.drift}px`,
+                  ["--spin" as string]: `${c.spin}deg`,
+                } as React.CSSProperties}
+              />
+            ))}
+          </span>
+          <div className="relative flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
+                <SparkleIcon size={19} weight="fill" />
+              </span>
+              <span>
+                <span className="block text-[16px] font-semibold tracking-tight">shop is live</span>
+                <span className="block text-[12.5px] text-muted-foreground">Your first deploy finished in 42s.</span>
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="inline-flex h-8 items-center rounded-full border border-input bg-card px-3.5 text-[12.5px] font-medium">Open service</span>
+              <span
+                data-demo="visit"
+                className={`btn-emerge inline-flex h-8 items-center gap-1 rounded-full px-3.5 text-[12.5px] font-medium text-primary-foreground ${press(pressed, "visit")}`}
+              >
+                Visit <ArrowUpRightIcon size={12} />
+              </span>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-frame-border bg-muted px-3.5 py-2.5">
+          <CircleNotchIcon size={15} className="animate-spin text-primary" />
+          <span className="font-medium">{title}</span>
+          <span className="text-muted-foreground">{step}</span>
+          <span className="rounded-md bg-accent px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">{secs}s so far</span>
+        </div>
+      )}
+
+      <p className="mt-4 flex items-center gap-1.5 text-[12.5px] font-medium text-muted-foreground">
+        <ScrollIcon size={13} weight="fill" /> Logs
+      </p>
+      <div className="mt-2 overflow-hidden rounded-xl border border-frame-border">
+        <div className="flex items-center gap-2 border-b border-divider bg-muted px-3.5 py-2">
+          <span className="ml-auto flex h-7 w-44 items-center gap-1.5 rounded-md border border-frame-border bg-canvas px-2.5 text-[12px] text-muted-foreground">
+            <MagnifyingGlassIcon size={12} /> Search
+          </span>
+          <span className="inline-flex h-7 items-center gap-1 text-[12px] text-muted-foreground">
+            <CopyIcon size={12} /> Copy
+          </span>
+          <ArrowsOutSimpleIcon size={13} className="text-muted-foreground" />
+        </div>
         <ol
-          className="mt-2.5 flex h-[150px] flex-col justify-end gap-1 overflow-hidden rounded-xl border border-frame-border bg-muted px-3.5 pb-3 font-mono text-[11.5px] leading-[18px]"
+          className="flex h-[152px] flex-col justify-end gap-0.5 overflow-hidden bg-background py-2 font-mono text-[11.5px] leading-[19px]"
           style={{
-            maskImage: "linear-gradient(to bottom, transparent, #000 45%)",
-            WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 45%)",
+            maskImage: "linear-gradient(to bottom, transparent, #000 35%)",
+            WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 35%)",
           }}
         >
-          {BUILD_LOG.slice(0, s.log).map((line, i) => (
-            <li key={line} className="flex animate-fade-up gap-3">
-              <span className="text-muted-foreground">00:00:{String(i * 6 + 3).padStart(2, "0")}</span>
-              <span className="text-foreground/85">{line}</span>
+          {lines.map((line, i) => (
+            <li key={`${line.at}-${line.message}`} className="flex animate-fade-up items-baseline gap-3 px-4" style={{ animationDelay: `${i * 40}ms` }}>
+              <span className="shrink-0 tabular-nums text-muted-foreground/70">{line.at}</span>
+              <span className="w-16 shrink-0 uppercase text-primary">info</span>
+              <span className="w-[72px] shrink-0 truncate text-muted-foreground">{line.source}</span>
+              <span className="min-w-0 flex-1 truncate text-foreground">{line.message}</span>
             </li>
           ))}
         </ol>
-      ),
-    },
-    { label: "Create the Postgres database", done: s.dbReady, now: built && !s.dbReady },
-    { label: "Issue HTTPS for shop.example.com", done: s.https, now: s.dbReady && !s.https },
-  ];
-  return (
-    <div className="mx-auto max-w-[540px] pt-8 text-[13px]">
-      <ol>
-        {steps.map((step, i) => (
-          <li key={step.label} className="relative flex gap-3 pb-4">
-            {i < steps.length - 1 ? (
-              <span aria-hidden className="absolute bottom-1 left-[9px] top-6 w-0.5 rounded-full bg-border" />
-            ) : null}
-            <StepDot done={step.done} now={step.now} />
-            <div className="min-w-0 flex-1">
-              <p className="leading-5 text-muted-foreground">
-                Step {i + 1} of 3 ·{" "}
-                <span className={step.done || step.now ? "text-foreground" : ""}>{step.label}</span>
-              </p>
-              {step.body}
-            </div>
-          </li>
-        ))}
-      </ol>
-      <div className="ml-8 flex items-center justify-between rounded-xl border border-frame-border bg-muted px-3.5 py-2.5">
-        <div>
-          <p className="font-medium">shop · a1b2c3d</p>
-          <p className="mt-0.5 inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
-            <span className={`size-1.5 rounded-full ${s.live ? "bg-success" : "animate-pulse bg-warning"}`} />
-            {s.live ? "Live at shop.example.com" : "Building"}
-          </p>
+        <div className="flex items-center justify-end gap-2 border-t border-divider bg-muted px-3.5 py-1.5 text-[11.5px] text-muted-foreground">
+          Wrap
+          <span className="flex h-4 w-7 items-center rounded-full bg-foreground/15 p-0.5">
+            <span className="size-3 rounded-full bg-white" />
+          </span>
         </div>
-        <span
-          data-demo="visit"
-          className={`inline-flex h-8 items-center rounded-full border px-4 text-[12.5px] font-medium transition-[colors,opacity] duration-300 ${press(pressed, "visit")} ${s.live ? "border-input bg-card text-foreground" : "border-frame-border text-muted-foreground opacity-50"}`}
-        >
-          Visit
-        </span>
       </div>
-    </div>
-  );
-}
 
-function StepDot({ done, now }: { done: boolean; now: boolean }) {
-  if (done)
-    return (
-      <span className="relative flex size-5 shrink-0 items-center justify-center rounded-full bg-success text-background">
-        <CheckIcon size={11} weight="bold" />
-      </span>
-    );
-  return (
-    <span
-      className={`relative size-5 shrink-0 rounded-full border-2 bg-canvas ${now ? "animate-pulse border-primary" : "border-border-strong"}`}
-    />
+      <p className="mt-3 flex items-center gap-1.5 text-[12.5px] font-medium text-muted-foreground">
+        <InfoIcon size={13} weight="fill" /> Details
+        <CaretDownIcon size={11} className="ml-auto" />
+      </p>
+    </div>
   );
 }
 
