@@ -162,6 +162,7 @@ export function Footer() {
           {(
             [
               ["About", "/about"],
+              ["Contact", "/contact"],
               ["Terms", "/terms"],
               ["Privacy", "/privacy"],
               ["DPA", "/dpa"],
