@@ -8,9 +8,9 @@ import { XLogoIcon } from "~/components/XLogoIcon";
 import { site } from "~/config/site";
 import { seo } from "~/lib/seo";
 
-// Where each kind of message goes. Security reports follow SECURITY.md in the
-// pyo repository: privately on GitHub, or by email with "Security" in the
-// subject. The site names no company address yet, so neither does this page.
+// Where each kind of message goes. Security reports go privately to GitHub, as
+// SECURITY.md in the pyo repository asks. The site names no company address
+// yet, so neither does this page.
 
 const EMAIL = "support@pyo.dev";
 
@@ -87,14 +87,9 @@ function ContactPage() {
             color="text-success"
             title="Security"
             actions={
-              <>
-                <ButtonLink href={`${site.github}/security/advisories/new`} size="sm">
-                  Report a vulnerability {out}
-                </ButtonLink>
-                <ButtonLink href={`mailto:${EMAIL}?subject=Security`} size="sm" variant="secondary">
-                  Email instead
-                </ButtonLink>
-              </>
+              <ButtonLink href={`${site.github}/security/advisories/new`} size="sm">
+                Report a vulnerability {out}
+              </ButtonLink>
             }
           >
             Found a vulnerability? Tell us privately, not in a public issue. Say what's affected, how to reproduce it
