@@ -209,6 +209,23 @@ const SECTIONS: Section[] = [
   },
 ];
 
+/** How long a section's script takes, in ms: the tab's progress runs for this long. */
+const sectionLength = (steps: Step[]) =>
+  steps.reduce(
+    (ms, s) =>
+      ms +
+      (s.t === "wait"
+        ? s.ms
+        : s.t === "move"
+          ? (s.ms ?? MOVE) + 36
+          : s.t === "click"
+            ? CLICK
+            : s.t === "hide"
+              ? 200
+              : 0),
+    0,
+  );
+
 /** Where section n starts: everything before it has played. */
 const stateAt = (n: number) =>
   SECTIONS.slice(0, n)
@@ -220,6 +237,8 @@ type Cursor = { x: number; y: number; shown: boolean; down: boolean; ms: number 
 export function CursorDemo() {
   const [run, setRun] = useState({ from: 0, id: 0 });
   const [section, setSection] = useState(0);
+  /** Counts section starts, so the active tab's progress restarts each time. */
+  const [lap, setLap] = useState(0);
   const [state, setState] = useState<State>(START);
   const [cursor, setCursor] = useState<Cursor>({ x: 900, y: 560, shown: false, down: false, ms: 0 });
   const [pressed, setPressed] = useState<string | null>(null);
@@ -316,6 +335,7 @@ export function CursorDemo() {
         for (let n = from; n < SECTIONS.length; n++) {
           if (dead) return;
           setSection(n);
+          setLap((l) => l + 1);
           setState(stateAt(n));
           for (const step of SECTIONS[n].steps) {
             if (dead) return;
@@ -349,14 +369,23 @@ export function CursorDemo() {
                 role="tab"
                 aria-selected={i === section}
                 onClick={() => pick(i)}
-                className={`-mb-px inline-flex h-11 w-full items-center justify-center gap-2 border-b-2 text-[14px] font-medium transition-colors ${
+                className={`relative -mb-px inline-flex h-11 w-full items-center justify-center gap-2 border-b-2 text-[14px] font-medium transition-colors ${
                   i === section
-                    ? "border-foreground text-foreground"
+                    ? `${reduced ? "border-foreground" : "border-transparent"} text-foreground`
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <s.icon size={16} weight={i === section ? "fill" : "regular"} />
                 {s.label}
+                {i === section && seen && !reduced ? (
+                  <span aria-hidden className="absolute inset-x-0 -bottom-px h-[2px] overflow-hidden bg-foreground/15">
+                    <span
+                      key={lap}
+                      className="block h-full origin-left bg-foreground"
+                      style={{ animation: `hero-progress ${sectionLength(s.steps)}ms linear both` }}
+                    />
+                  </span>
+                ) : null}
               </button>
             ))}
           </div>

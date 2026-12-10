@@ -1423,3 +1423,13 @@ div[data-state]:is(.fixed.inset-0) {
     animation: none;
   }
 }
+
+/* The cursor demo's tabs: the active one's line fills over its script. */
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
