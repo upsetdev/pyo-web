@@ -2,10 +2,12 @@ import { ArrowRightIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ScreenFrame, ScreenImage } from "../Screen";
 import { TourDrawing, type Drawn } from "../TourDiagrams";
+import { FlatDrawing } from "./FlatDrawings";
 
-// Review only: three takes on "Everything you run, in one dashboard", picked
-// with ?tour=1, 2 or 3. 1 shows real screenshots, 2 puts the tabs beside the
-// picture, 3 keeps the drawings with four tabs and a link to each one's docs.
+// Review only: takes on "Everything you run, in one dashboard", picked with
+// ?tour=1 to 4. 1 shows real screenshots, 2 puts the tabs beside the picture,
+// 3 keeps the drawings with four tabs and a link to each one's docs, 4 draws
+// every page flat, as hero 1 is.
 
 /** How long a page shows before the next one, until a tab is picked by hand. */
 const TURN = 6000;
@@ -233,6 +235,25 @@ export function TourFour() {
         count={FOUR.length}
         active={active}
         render={(i) => (active === i ? <TourDrawing name={FOUR[i].name} /> : null)}
+      />
+    </Section>
+  );
+}
+
+/** 4: the six pages, drawn flat as hero 1 is. */
+export function TourFlat() {
+  const { active, pick, root } = useTour(DRAWN.length);
+  return (
+    <Section root={root}>
+      <div className="mt-8">
+        <Tabs labels={DRAWN.map((d) => d.label)} active={active} pick={pick} />
+      </div>
+      <Lines items={DRAWN.map(({ link: _, ...d }) => d)} active={active} />
+      <Stage
+        className="mt-8"
+        count={DRAWN.length}
+        active={active}
+        render={(i) => (active === i ? <FlatDrawing name={DRAWN[i].name} /> : null)}
       />
     </Section>
   );

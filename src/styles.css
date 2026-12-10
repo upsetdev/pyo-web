@@ -1406,3 +1406,20 @@ div[data-state]:is(.fixed.inset-0) {
     display: none;
   }
 }
+
+/* The dashboard tour's flat drawings: bars that grow in as a page shows. */
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-[bar-"] {
+    animation: none;
+  }
+}

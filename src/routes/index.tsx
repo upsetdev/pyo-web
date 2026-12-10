@@ -11,7 +11,7 @@ import {
 import { Install } from "~/components/Sections";
 import { StackLogos } from "~/components/StackLogos";
 import { Tour } from "~/components/Tour";
-import { TourFour, TourScreens, TourSide } from "~/components/tour/TourVariants";
+import { TourFlat, TourFour, TourScreens, TourSide } from "~/components/tour/TourVariants";
 import { site } from "~/config/site";
 import { seo } from "~/lib/seo";
 
@@ -54,7 +54,7 @@ export const Route = createFileRoute("/")({
 });
 
 // Review only: the hero variants, picked with ?hero=1 or 4, the dashboard
-// tour's, with ?tour=1, 2 or 3, and the feature list's, with ?features=1, 2
+// tour's, with ?tour=1 to 4, and the feature list's, with ?features=1, 2
 // or 3. 0 is the current one.
 const VARIANTS = [
   { id: 1, name: "Flow", Hero: HeroFlow },
@@ -65,6 +65,7 @@ const TOURS = [
   { id: 1, name: "Screens", Tour: TourScreens },
   { id: 2, name: "Side", Tour: TourSide },
   { id: 3, name: "Four", Tour: TourFour },
+  { id: 4, name: "Flat", Tour: TourFlat },
   { id: 0, name: "Current", Tour },
 ];
 const FEATURES = [
@@ -78,7 +79,7 @@ const PICK =
   "h-8 whitespace-nowrap rounded-full px-3 text-[12px] font-medium leading-8 transition-colors";
 
 function Home() {
-  const { hero = 1, tour = 1, features = 1 } = Route.useSearch();
+  const { hero = 1, tour = 4, features = 1 } = Route.useSearch();
   const walk = TOURS.find((v) => v.id === tour) ?? TOURS[0];
   const active = VARIANTS.find((v) => v.id === hero) ?? VARIANTS[0];
   const list = FEATURES.find((v) => v.id === features) ?? FEATURES[0];
