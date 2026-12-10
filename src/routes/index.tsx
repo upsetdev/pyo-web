@@ -1,14 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Features } from "~/components/Features";
 import { Hero } from "~/components/Hero";
 import { HeroFlow } from "~/components/hero/HeroFlow";
 import { HeroTabs } from "~/components/hero/HeroTabs";
-import {
-  AskSection,
-  FeaturesAsk,
-  FeaturesGroups,
-  FeaturesSearch,
-} from "~/components/features/FeatureVariants";
+import { AskSection, TemplatesSection } from "~/components/features/FeatureVariants";
 import { Install } from "~/components/Sections";
 import { StackLogos } from "~/components/StackLogos";
 import { Tour } from "~/components/Tour";
@@ -46,17 +40,15 @@ export const Route = createFileRoute("/")({
       { type: "application/ld+json", children: JSON.stringify(STRUCTURED_DATA) },
     ],
   }),
-  validateSearch: (search: Record<string, unknown>): { hero?: number; tour?: number; features?: number } => ({
+  validateSearch: (search: Record<string, unknown>): { hero?: number; tour?: number } => ({
     ...(search.hero == null ? {} : { hero: Number(search.hero) }),
     ...(search.tour == null ? {} : { tour: Number(search.tour) }),
-    ...(search.features == null ? {} : { features: Number(search.features) }),
   }),
   component: Home,
 });
 
-// Review only: the hero variants, picked with ?hero=1 or 4, the dashboard
-// tour's, with ?tour=1 to 4, and the feature list's, with ?features=1, 2
-// or 3. 0 is the current one.
+// Review only: the hero variants, picked with ?hero=1 or 4, and the dashboard
+// tour's, with ?tour=1 to 4, for when it comes back. 0 is the current one.
 const VARIANTS = [
   { id: 1, name: "Flow", Hero: HeroFlow },
   { id: 4, name: "Tabs", Hero: HeroTabs },
@@ -69,26 +61,19 @@ const TOURS = [
   { id: 4, name: "Flat", Tour: TourFlat },
   { id: 0, name: "Current", Tour },
 ];
-const FEATURES = [
-  { id: 1, name: "Ask", Features: FeaturesAsk },
-  { id: 2, name: "Search", Features: FeaturesSearch },
-  { id: 3, name: "Groups", Features: FeaturesGroups },
-  { id: 0, name: "Current", Features },
-];
 
 const PICK =
   "h-8 whitespace-nowrap rounded-full px-3 text-[12px] font-medium leading-8 transition-colors";
 
 function Home() {
-  const { hero = 1, tour = 4, features = 1 } = Route.useSearch();
+  const { hero = 1, tour = 4 } = Route.useSearch();
   const walk = TOURS.find((v) => v.id === tour) ?? TOURS[0];
   const active = VARIANTS.find((v) => v.id === hero) ?? VARIANTS[0];
-  const list = FEATURES.find((v) => v.id === features) ?? FEATURES[0];
   return (
     <main>
       <active.Hero key={`hero-${active.id}`} />
       <StackLogos />
-      {list.id === 1 ? <AskSection /> : null}
+      <AskSection />
       <nav
         aria-label="Variants"
         className="fixed bottom-4 left-1/2 z-50 flex max-w-[calc(100vw-16px)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border border-card-border bg-popover p-1 shadow-pop [scrollbar-width:none]"
@@ -98,31 +83,17 @@ function Home() {
           <Link
             key={v.id}
             to="/"
-            search={{ hero: v.id, tour: walk.id, features: list.id }}
+            search={{ hero: v.id, tour: walk.id }}
             className={`${PICK} ${v.id === active.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
           >
             {v.id === 0 ? "Now" : v.id}
-            {v.id === 0 ? null : <span className="max-md:hidden"> · {v.name}</span>}
-          </Link>
-        ))}
-        <span aria-hidden className="mx-1 h-5 w-px bg-border" />
-        <span className="pr-1 text-[11px] text-muted-foreground max-sm:hidden">Features</span>
-        {FEATURES.map((v) => (
-          <Link
-            key={v.id}
-            to="/"
-            search={{ hero: active.id, tour: walk.id, features: v.id }}
-            hash={v.id === 1 ? "ask" : "features"}
-            className={`${PICK} ${v.id === list.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
-          >
-            {v.id === 0 ? "Now" : v.id}
-            {v.id === 0 ? null : <span className="max-md:hidden"> · {v.name}</span>}
+            {v.id === 0 ? null : <span className="max-sm:hidden"> · {v.name}</span>}
           </Link>
         ))}
       </nav>
       {/* "Everything you run, in one dashboard" is off the page for now.
           ?tour= still picks which one comes back. */}
-      <list.Features key={`features-${list.id}`} />
+      <TemplatesSection />
       {/* The home page keeps one space between its sections. */}
       <Install space="pt-24 sm:pt-32" />
     </main>
