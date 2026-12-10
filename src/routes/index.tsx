@@ -106,20 +106,6 @@ function Home() {
           </Link>
         ))}
         <span aria-hidden className="mx-1 h-5 w-px bg-border" />
-        <span className="pr-1 text-[11px] text-muted-foreground max-sm:hidden">Tour</span>
-        {TOURS.map((v) => (
-          <Link
-            key={v.id}
-            to="/"
-            search={{ hero: active.id, tour: v.id, features: list.id }}
-            hash="screenshots"
-            className={`${PICK} ${v.id === walk.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
-          >
-            {v.id === 0 ? "Now" : v.id}
-            {v.id === 0 ? null : <span className="max-md:hidden"> · {v.name}</span>}
-          </Link>
-        ))}
-        <span aria-hidden className="mx-1 h-5 w-px bg-border" />
         <span className="pr-1 text-[11px] text-muted-foreground max-sm:hidden">Features</span>
         {FEATURES.map((v) => (
           <Link
@@ -134,7 +120,8 @@ function Home() {
           </Link>
         ))}
       </nav>
-      <walk.Tour key={`tour-${walk.id}`} />
+      {/* "Everything you run, in one dashboard" is off the page for now.
+          ?tour= still picks which one comes back. */}
       <list.Features key={`features-${list.id}`} />
       <Install />
     </main>
