@@ -18,12 +18,13 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GithubIcon } from "../GithubIcon";
 import { Logo } from "../Logo";
-import { BrowserBar, HeroCopy, MiniSite } from "./shared";
+import { BrowserBar, MiniSite } from "./shared";
 
-// Variant 4: Pyo at work, played by a cursor. Three tabs each run a short
-// script on a drawing of the dashboard: the cursor moves to a part, clicks it,
-// and the screen changes. Picking a tab plays it from its start, and after the
-// last it starts over.
+// Pyo at work, played by a cursor, as a section under the stack logos. Three
+// tabs each run a short script on a drawing of the dashboard: the cursor moves
+// to a part, clicks it, and the screen changes. It starts the first time it
+// comes into view. Picking a tab plays it from its start, and after the last
+// it starts over.
 //
 // The drawing has a fixed size and scales to the page's width, so the cursor
 // can aim at parts by their data-demo name.
@@ -216,7 +217,7 @@ const stateAt = (n: number) =>
 
 type Cursor = { x: number; y: number; shown: boolean; down: boolean; ms: number };
 
-export function HeroTabs() {
+export function CursorDemo() {
   const [run, setRun] = useState({ from: 0, id: 0 });
   const [section, setSection] = useState(0);
   const [state, setState] = useState<State>(START);
@@ -225,6 +226,9 @@ export function HeroTabs() {
   const [scale, setScale] = useState<number | null>(null);
   const [reduced, setReduced] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null);
+  /** It has been on screen: the script runs from then on. */
+  const [seen, setSeen] = useState(false);
 
   const stage = useRef<HTMLDivElement>(null);
 
@@ -239,9 +243,21 @@ export function HeroTabs() {
 
   const measured = scale !== null;
 
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const watch = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      setSeen(true);
+      watch.disconnect();
+    }, { threshold: 0.3 });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+
 
   useEffect(() => {
-    if (!measured) return;
+    if (!measured || !seen) return;
     if (reduced) {
       // No cursor and no motion: each tab shows how it ends.
       setSection(run.from);
@@ -314,18 +330,16 @@ export function HeroTabs() {
       setCursor((c) => ({ ...c, shown: false, down: false }));
       setPressed(null);
     };
-  }, [measured, reduced, run]);
+  }, [measured, seen, reduced, run]);
 
   const pick = (n: number) => setRun((r) => ({ from: n, id: r.id + 1 }));
 
   return (
     // The dashboard's last fifth fades out, so the next section starts over it
     // and the gap reads as the page's usual one.
-    <section className="-mb-4 sm:-mb-14">
-      <div className="mx-auto max-w-6xl px-5 pt-12 sm:pt-24">
-        <HeroCopy />
-
-        <div className="mt-14 animate-fade-up [animation-delay:120ms]">
+    <section ref={root} aria-label="Pyo at work" className="-mb-4 sm:-mb-14">
+      <div className="mx-auto max-w-6xl px-5 pt-24 sm:pt-32">
+        <div>
           {/* The dashboard tour's tabs, sharing the full width. */}
           <div role="tablist" aria-label="What Pyo does" className="grid grid-cols-3 border-b border-divider">
             {SECTIONS.map((s, i) => (
