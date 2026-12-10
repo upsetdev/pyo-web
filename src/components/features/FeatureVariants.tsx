@@ -34,11 +34,11 @@ function Heading({ title, line }: { title: string; line: string }) {
 export function FeaturesAsk() {
   return (
     <Section>
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-14">
         <div>
           <Heading
-            title="Too many features for one page. Ask your AI about us."
-            line="We won't bore you with a list. Tell us what you run, and your AI reads Pyo's docs and tells you what Pyo does for you."
+            title="Ask your AI about Pyo"
+            line="Too many features to list. Say what you run, and your AI explains the rest."
           />
           <ul className="mt-8 flex flex-wrap gap-2">
             {GROUPS.map((g) => (
