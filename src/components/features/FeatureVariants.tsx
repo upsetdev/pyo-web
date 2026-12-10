@@ -54,11 +54,11 @@ export function FeaturesAsk() {
 }
 
 /** Pyo's four best, beside the ask. Each one is in the docs. */
-const BEST: [Icon, string, string][] = [
-  [RocketLaunchIcon, "Deploys from Git", "Push code, get a live site with HTTPS."],
-  [DatabaseIcon, "Managed databases", "Postgres, MySQL and KV, backed up, with failover."],
-  [ShieldCheckIcon, "Built-in firewall", "The OWASP Core Rule Set on every service."],
-  [CubeIcon, "AI sandboxes", "MicroVMs that start in under 50 ms."],
+const BEST: [Icon, string][] = [
+  [RocketLaunchIcon, "Deploys from Git"],
+  [DatabaseIcon, "Managed databases"],
+  [ShieldCheckIcon, "Built-in firewall"],
+  [CubeIcon, "AI sandboxes"],
 ];
 
 /** "Ask your AI about Pyo", under the stack logos when feature list 1 is picked. */
@@ -71,14 +71,11 @@ export function AskSection() {
             title="Ask your AI about Pyo"
             line="Too many features to list. Say what you run, and your AI explains the rest."
           />
-          <ul className="mt-8 grid gap-x-6 gap-y-5 sm:grid-cols-2">
-            {BEST.map(([icon, title, line], i) => (
-              <li key={title} className="flex gap-3">
+          <ul className="mt-8 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+            {BEST.map(([icon, title], i) => (
+              <li key={title} className="flex items-center gap-3 text-[14px] font-medium">
                 <IconTile icon={icon} color={iconColor(i)} />
-                <span className="min-w-0">
-                  <span className="block text-[14px] font-medium">{title}</span>
-                  <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{line}</span>
-                </span>
+                {title}
               </li>
             ))}
           </ul>
