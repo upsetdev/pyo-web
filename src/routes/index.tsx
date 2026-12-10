@@ -123,7 +123,8 @@ function Home() {
       {/* "Everything you run, in one dashboard" is off the page for now.
           ?tour= still picks which one comes back. */}
       <list.Features key={`features-${list.id}`} />
-      <Install />
+      {/* The home page keeps one space between its sections. */}
+      <Install space="pt-24 sm:pt-32" />
     </main>
   );
 }

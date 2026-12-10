@@ -298,7 +298,9 @@ export function HeroTabs() {
   const pick = (n: number) => setRun((r) => ({ from: n, id: r.id + 1 }));
 
   return (
-    <section>
+    // The dashboard's last fifth fades out, so the next section starts over it
+    // and the gap reads as the page's usual one.
+    <section className="-mb-4 sm:-mb-14">
       <div className="mx-auto max-w-6xl px-5 pt-12 sm:pt-24">
         <HeroCopy />
 

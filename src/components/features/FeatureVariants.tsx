@@ -35,7 +35,14 @@ function Heading({ title, line }: { title: string; line: string }) {
  * ask sits under the stack logos, so here only the templates stay.
  */
 export function FeaturesAsk() {
-  return <Section>{null}</Section>;
+  // The templates bring their own space above them, so only a little more.
+  return (
+    <section id="features" className="scroll-mt-14">
+      <div className="mx-auto max-w-6xl px-5 pt-8">
+        <TemplatesShowcase />
+      </div>
+    </section>
+  );
 }
 
 /** "Ask your AI about Pyo", under the stack logos when feature list 1 is picked. */

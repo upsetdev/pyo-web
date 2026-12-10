@@ -7,7 +7,7 @@ import { BUILDS, RUNS, type StackLogo } from "~/data/stack-logos";
 
 export function StackLogos() {
   return (
-    <section aria-labelledby="stack-title" className="pt-20 sm:pt-24">
+    <section aria-labelledby="stack-title" className="pt-24 sm:pt-32">
       <h2
         id="stack-title"
         className="px-5 text-center text-[13px] font-medium text-muted-foreground"
