@@ -26,14 +26,6 @@ const ASK = [
   { name: "Claude", icon: mark("Claude"), url: (p: string) => `https://claude.ai/new?q=${encodeURIComponent(p)}` },
 ];
 
-/** Stacks to start from, for visitors who'd rather click than type. */
-const EXAMPLES = [
-  "Next.js on Vercel",
-  "Rails on Heroku",
-  "Django on AWS",
-  "WordPress on shared hosting",
-];
-
 /**
  * A chat box: the visitor says what they run, then sends the prompt to ChatGPT
  * or Claude, or copies it for any other agent. `compact` is the same on one
@@ -53,9 +45,9 @@ export function AskAI({ compact = false, about }: { compact?: boolean; about?: s
       setCopied(false);
     }
   };
-  /** Enter sends it to the first assistant, as the send key of a chat. */
+  /** Enter sends it to the first assistant, as the send key of a chat. Shift+Enter is a new line. */
   const send = (e: KeyboardEvent) => {
-    if (e.key !== "Enter") return;
+    if (e.key !== "Enter" || e.shiftKey) return;
     e.preventDefault();
     window.open(ASK[0].url(text), "_blank", "noopener");
   };
@@ -121,7 +113,7 @@ export function AskAI({ compact = false, about }: { compact?: boolean; about?: s
     </span>
   );
 
-  const field = (
+  const field = compact ? (
     <input
       id={id}
       value={stack}
@@ -129,7 +121,17 @@ export function AskAI({ compact = false, about }: { compact?: boolean; about?: s
       onKeyDown={send}
       placeholder="What do you run today?"
       autoComplete="off"
-      className={`min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground ${compact ? "h-9 text-[14px]" : "h-14 w-full px-4 text-[16px]"}`}
+      className="h-9 min-w-0 flex-1 bg-transparent text-[14px] text-foreground outline-none placeholder:text-muted-foreground"
+    />
+  ) : (
+    <textarea
+      id={id}
+      value={stack}
+      onChange={(e) => setStack(e.target.value)}
+      onKeyDown={send}
+      placeholder="Next.js on Vercel"
+      rows={3}
+      className="block w-full resize-none bg-transparent px-4 pt-4 text-[16px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
     />
   );
 
@@ -159,21 +161,6 @@ export function AskAI({ compact = false, about }: { compact?: boolean; about?: s
           <div className="flex gap-2">{asks}</div>
         </div>
       </div>
-      <p className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-1 px-1 text-[13px] text-muted-foreground">
-        <span className="mr-1">Try:</span>
-        {EXAMPLES.map((ex, i) => (
-          <span key={ex} className="inline-flex items-center">
-            <button
-              type="button"
-              onClick={() => setStack(ex)}
-              className="rounded-md px-1 text-foreground/80 underline-offset-4 transition-colors hover:text-foreground hover:underline"
-            >
-              {ex}
-            </button>
-            {i < EXAMPLES.length - 1 ? <span aria-hidden>·</span> : null}
-          </span>
-        ))}
-      </p>
     </div>
   );
 }
