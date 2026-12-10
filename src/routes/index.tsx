@@ -4,6 +4,7 @@ import { Hero } from "~/components/Hero";
 import { HeroFlow } from "~/components/hero/HeroFlow";
 import { HeroTabs } from "~/components/hero/HeroTabs";
 import {
+  AskSection,
   FeaturesAsk,
   FeaturesGroups,
   FeaturesSearch,
@@ -87,6 +88,7 @@ function Home() {
     <main>
       <active.Hero key={`hero-${active.id}`} />
       <StackLogos />
+      {list.id === 1 ? <AskSection /> : null}
       <nav
         aria-label="Variants"
         className="fixed bottom-4 left-1/2 z-50 flex max-w-[calc(100vw-16px)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border border-card-border bg-popover p-1 shadow-pop [scrollbar-width:none]"
@@ -124,7 +126,7 @@ function Home() {
             key={v.id}
             to="/"
             search={{ hero: active.id, tour: walk.id, features: v.id }}
-            hash="features"
+            hash={v.id === 1 ? "ask" : "features"}
             className={`${PICK} ${v.id === list.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
           >
             {v.id === 0 ? "Now" : v.id}

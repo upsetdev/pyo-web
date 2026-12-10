@@ -30,11 +30,19 @@ function Heading({ title, line }: { title: string; line: string }) {
   );
 }
 
-/** 1: no list. The visitor asks their AI, which reads pyo.dev/llms.txt. */
+/**
+ * 1: no list. The visitor asks their AI, which reads pyo.dev/llms.txt. The
+ * ask sits under the stack logos, so here only the templates stay.
+ */
 export function FeaturesAsk() {
+  return <Section>{null}</Section>;
+}
+
+/** "Ask your AI about Pyo", under the stack logos when feature list 1 is picked. */
+export function AskSection() {
   return (
-    <Section>
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-14">
+    <section id="ask" className="scroll-mt-14">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-24 sm:pt-32 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-14">
         <div>
           <Heading
             title="Ask your AI about Pyo"
@@ -54,7 +62,7 @@ export function FeaturesAsk() {
         </div>
         <AskAI />
       </div>
-    </Section>
+    </section>
   );
 }
 
