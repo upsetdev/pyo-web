@@ -1,4 +1,12 @@
-import { ArrowRightIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
+import {
+  ArrowRightIcon,
+  CubeIcon,
+  DatabaseIcon,
+  MagnifyingGlassIcon,
+  RocketLaunchIcon,
+  ShieldCheckIcon,
+  type Icon,
+} from "@phosphor-icons/react";
 import { type ReactNode, useState } from "react";
 import { FeatureName, GROUPS, IconTile, iconColor, TemplatesShowcase } from "../Features";
 import { AskAI } from "./AskAI";
@@ -45,6 +53,14 @@ export function FeaturesAsk() {
   );
 }
 
+/** Pyo's four best, beside the ask. Each one is in the docs. */
+const BEST: [Icon, string, string][] = [
+  [RocketLaunchIcon, "Deploys from Git", "Push code, get a live site with HTTPS."],
+  [DatabaseIcon, "Managed databases", "Postgres, MySQL and KV, backed up, with failover."],
+  [ShieldCheckIcon, "Built-in firewall", "The OWASP Core Rule Set on every service."],
+  [CubeIcon, "AI sandboxes", "MicroVMs that start in under 50 ms."],
+];
+
 /** "Ask your AI about Pyo", under the stack logos when feature list 1 is picked. */
 export function AskSection() {
   return (
@@ -55,14 +71,14 @@ export function AskSection() {
             title="Ask your AI about Pyo"
             line="Too many features to list. Say what you run, and your AI explains the rest."
           />
-          <ul className="mt-8 flex flex-wrap gap-2">
-            {GROUPS.map((g) => (
-              <li
-                key={g.id}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-frame-border px-3 text-[13px] text-muted-foreground"
-              >
-                <span className="text-foreground">{g.title}</span>
-                {g.items.length}
+          <ul className="mt-8 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+            {BEST.map(([icon, title, line], i) => (
+              <li key={title} className="flex gap-3">
+                <IconTile icon={icon} color={iconColor(i)} />
+                <span className="min-w-0">
+                  <span className="block text-[14px] font-medium">{title}</span>
+                  <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{line}</span>
+                </span>
               </li>
             ))}
           </ul>
