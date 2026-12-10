@@ -15,6 +15,8 @@ import {
   TemplateAuthor,
 } from "~/components/TemplateAuthor";
 import { TemplateLogo } from "~/components/TemplateLogo";
+import { LookSwitch, lookOf } from "~/components/templates/LookSwitch";
+import { TemplateFlow } from "~/components/templates/TemplateFlow";
 import { site } from "~/config/site";
 import data from "~/data/templates.json";
 import { seo } from "~/lib/seo";
@@ -83,6 +85,7 @@ export const Route = createFileRoute("/templates_/$id")({
           ],
         }
       : {},
+  validateSearch: lookOf,
   component: TemplatePage,
 });
 
@@ -124,6 +127,7 @@ function Panel({
 
 function TemplatePage() {
   const t = Route.useLoaderData();
+  const { look = "after" } = Route.useSearch();
   const steps = [
     ["Install Pyo", "Run the setup command on your server."],
     [
@@ -184,8 +188,10 @@ function TemplatePage() {
           )}
         </div>
       </PageSky>
+      <LookSwitch look={look} />
+      {look === "before" ? null : <TemplateFlow t={t} />}
 
-      <div className="mx-auto grid max-w-6xl gap-12 px-5 pt-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
+      <div className={`mx-auto grid max-w-6xl gap-12 px-5 ${look === "before" ? "pt-6" : "pt-20 sm:pt-24"} lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14`}>
         <div className="min-w-0 space-y-12">
           <Panel title="What Pyo sets up">
             <dl>

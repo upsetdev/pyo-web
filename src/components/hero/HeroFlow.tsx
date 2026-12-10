@@ -47,7 +47,7 @@ export function HeroFlow() {
   );
 }
 
-function Stage({
+export function Stage({
   n,
   title,
   on,
@@ -78,7 +78,7 @@ function Stage({
 }
 
 /** The line between two stages: across on wide screens, down on narrow. */
-function Wire({ on, lit }: { on: boolean; lit: boolean }) {
+export function Wire({ on, lit }: { on: boolean; lit: boolean }) {
   return (
     <div
       aria-hidden
@@ -93,7 +93,7 @@ function Wire({ on, lit }: { on: boolean; lit: boolean }) {
   );
 }
 
-const card = (on: boolean) =>
+export const card = (on: boolean) =>
   `rounded-2xl border bg-muted transition-colors duration-500 ${on ? "border-primary/60" : "border-frame-border"}`;
 
 function CodeCard({ on }: { on: boolean }) {
@@ -179,7 +179,7 @@ function ServerCard({ step }: { step: number }) {
   );
 }
 
-function Status({ tone, children }: { tone: "ok" | "busy" | "idle"; children: ReactNode }) {
+export function Status({ tone, children }: { tone: "ok" | "busy" | "idle"; children: ReactNode }) {
   const dot =
     tone === "ok" ? "bg-success" : tone === "busy" ? "animate-pulse bg-warning" : "bg-foreground/25";
   return (
