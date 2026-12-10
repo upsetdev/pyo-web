@@ -1,8 +1,10 @@
 import {
+  ArrowClockwiseIcon,
   ArrowsOutSimpleIcon,
   ChartBarIcon,
   CheckIcon,
   CubeIcon,
+  DotsThreeIcon,
   DatabaseIcon,
   GitBranchIcon,
   HardDrivesIcon,
@@ -10,6 +12,7 @@ import {
   RocketLaunchIcon,
   ShieldCheckIcon,
   SquaresFourIcon,
+  StackIcon,
   type Icon,
 } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -49,7 +52,11 @@ type State = {
   /** Autoscaling's maximum replicas. */
   max: number;
   saved: boolean;
+  /** The Scale dialog is open. */
+  dialog: boolean;
   replicas: number;
+  /** Replicas that passed their health check. */
+  ready: number;
   /** Agent lines shown after the first. */
   agent: number;
   preview: boolean;
@@ -68,7 +75,9 @@ const START: State = {
   auto: false,
   max: 2,
   saved: false,
+  dialog: false,
   replicas: 2,
+  ready: 2,
   agent: 0,
   preview: false,
 };
@@ -143,13 +152,20 @@ const SECTIONS: Section[] = [
     steps: [
       { t: "set", s: { visit: false } },
       { t: "wait", ms: 700 },
-      { t: "move", to: "nav-scaling", from: [700, 460] },
+      { t: "move", to: "nav-projects", from: [700, 460] },
       { t: "click" },
-      { t: "set", s: { page: "scale", load: 0, auto: false, max: 2, saved: false, replicas: 2 } },
+      {
+        t: "set",
+        s: { page: "scale", load: 0, auto: false, max: 2, saved: false, dialog: false, replicas: 2, ready: 2 },
+      },
       { t: "hide" },
       // Traffic comes in and the two replicas get busy.
       ...each(4, 550, (i) => ({ load: i })),
-      { t: "move", to: "auto", from: [760, 520] },
+      { t: "move", to: "scale-btn", from: [760, 520] },
+      { t: "click" },
+      { t: "set", s: { dialog: true } },
+      { t: "wait", ms: 450 },
+      { t: "move", to: "auto" },
       { t: "click" },
       { t: "set", s: { auto: true } },
       { t: "wait", ms: 400 },
@@ -158,10 +174,15 @@ const SECTIONS: Section[] = [
       { t: "wait", ms: 200 },
       { t: "move", to: "save-scale" },
       { t: "click" },
-      { t: "set", s: { saved: true } },
+      { t: "set", s: { dialog: false, saved: true } },
       { t: "hide" },
-      // More replicas, spread over the servers, and the CPU settles.
-      ...each(3, 750, (i) => ({ replicas: 2 + i, load: 4 + i })),
+      // New replicas start, pass their health check, and the CPU settles.
+      ...[3, 4, 5].flatMap((n, i): Step[] => [
+        { t: "set", s: { replicas: n } },
+        { t: "wait", ms: 450 },
+        { t: "set", s: { ready: n, load: 5 + i } },
+        { t: "wait", ms: 350 },
+      ]),
       { t: "set", s: { load: 8 } },
       { t: "wait", ms: 2800 },
     ],
@@ -381,9 +402,9 @@ function Arrow({ x, y, shown, down, ms }: Cursor) {
 
 const NAV: { id: string; label: string; icon: Icon }[] = [
   { id: "overview", label: "Overview", icon: SquaresFourIcon },
+  { id: "projects", label: "Projects", icon: StackIcon },
   { id: "deploy", label: "Deployments", icon: RocketLaunchIcon },
   { id: "databases", label: "Databases", icon: DatabaseIcon },
-  { id: "scaling", label: "Scaling", icon: ArrowsOutSimpleIcon },
   { id: "firewall", label: "Firewall", icon: ShieldCheckIcon },
   { id: "sandboxes", label: "Sandboxes", icon: CubeIcon },
   { id: "analytics", label: "Analytics", icon: ChartBarIcon },
@@ -394,7 +415,7 @@ const press = (pressed: string | null, id: string) =>
   `transition-transform duration-75 ease-out ${pressed === id ? "scale-[0.97]" : ""}`;
 
 function Dashboard({ s, pressed }: { s: State; pressed: string | null }) {
-  const nav = s.page === "scale" ? "scaling" : s.page === "agent" ? "sandboxes" : "deploy";
+  const nav = s.page === "scale" ? "projects" : s.page === "agent" ? "sandboxes" : "deploy";
   return (
     <div
       className="flex size-full flex-col rounded-t-2xl border-x border-t border-frame-border bg-muted"
@@ -608,105 +629,197 @@ function StepDot({ done, now }: { done: boolean; now: boolean }) {
 
 /** The CPU of shop's replicas, in %: busy as traffic comes in, calm once it scales. */
 const CPU = [31, 48, 67, 84, 92, 76, 61, 49, 41];
-/** What the chart shows before the scaling page's own numbers. */
-const EARLIER = [24, 27, 22, 26, 29, 25, 28, 23, 27, 30];
-const SERVERS = ["server-1", "server-2", "server-3"];
+const PODS = ["x2k4p", "m8q1z", "c7d3v", "r5t9n", "h2w6y"];
+const TABS_SERVICE = ["Overview", "Deployments", "Logs", "Environment", "Domains", "Settings"];
 
+/** As the dashboard's service page: its header, its tabs and the overview. */
 function Scale({ s, pressed }: { s: State; pressed: string | null }) {
   const cpu = CPU[s.load];
-  const bars = [...EARLIER, ...CPU.slice(0, s.load + 1)].slice(-14);
   const hot = cpu >= 80;
   return (
-    <div className="grid h-full grid-cols-[minmax(0,1fr)_300px] gap-5 px-7 pt-7 text-[13px]">
-      <div className="min-w-0">
-        <p className="text-[19px] font-semibold tracking-tight">shop</p>
-        <p className="mt-1 text-muted-foreground">Replicas run across your servers.</p>
-
-        <div className="mt-5 rounded-xl border border-frame-border bg-muted p-4">
-          <div className="flex items-baseline justify-between">
-            <span className="text-[12px] text-muted-foreground">CPU</span>
-            <span className={`text-[16px] font-semibold tabular-nums transition-colors ${hot ? "text-warning" : ""}`}>
-              {cpu}%
+    <div className="relative h-full px-7 pt-6 text-[13px]">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex items-center gap-3">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-accent text-[var(--series-3)]">
+              <CubeIcon size={18} />
+            </span>
+            <span>
+              <span className="block text-[20px] font-semibold leading-tight tracking-tight">shop</span>
+              <span className="block font-mono text-[12px] text-muted-foreground">shop.example.com ↗</span>
             </span>
           </div>
-          <div className="mt-3 flex h-24 items-end gap-1.5">
-            {bars.map((v, i) => (
-              <span
-                key={i}
-                className={`flex-1 rounded-[3px] transition-[height,background-color] duration-500 ${v >= 80 ? "bg-warning/80" : "bg-primary/60"}`}
-                style={{ height: `${v}%` }}
-              />
-            ))}
+          <p className="mt-2.5 flex items-center gap-3 text-[12.5px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 text-foreground">
+              <span className="size-1.5 rounded-full bg-success" /> Running
+            </span>
+            <span>Storefront</span>
+            <span className="rounded-md bg-accent px-1.5 py-0.5 text-[11.5px]">acme</span>
+            <span>Deployed 2h ago</span>
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="btn-emerge inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-medium text-primary-foreground">
+            <RocketLaunchIcon size={13} /> Deploy
+          </span>
+          <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-input bg-card px-3.5 text-[12.5px] font-medium">
+            <ArrowClockwiseIcon size={13} /> Restart
+          </span>
+          <span
+            data-demo="scale-btn"
+            className={`inline-flex h-8 items-center gap-1.5 rounded-full border border-input bg-card px-3.5 text-[12.5px] font-medium ${press(pressed, "scale-btn")}`}
+          >
+            <ArrowsOutSimpleIcon size={13} /> Scale
+          </span>
+          <span className="inline-flex size-8 items-center justify-center rounded-full border border-input bg-card">
+            <DotsThreeIcon size={14} weight="bold" />
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-4 flex gap-5 border-b border-divider text-[12.5px]">
+        {TABS_SERVICE.map((tab, i) => (
+          <span key={tab} className={`-mb-px border-b-2 pb-2 ${i === 0 ? "border-foreground font-medium" : "border-transparent text-muted-foreground"}`}>
+            {tab}
+            {tab === "Deployments" ? <span className="ml-1 text-muted-foreground">12</span> : null}
+          </span>
+        ))}
+      </div>
+
+      {/* The traffic canvas: the entry server, then the replicas. */}
+      <div className="relative mt-4 h-[176px] rounded-xl border border-frame-border bg-muted">
+        <svg className="absolute inset-0" width="100%" height="100%" aria-hidden>
+          <path d="M228 88 C268 88 268 88 300 88" fill="none" strokeWidth={1.5} style={{ stroke: "hsl(var(--primary) / 0.55)" }} />
+          <circle r={3.5} style={{ fill: "hsl(var(--primary))" }}>
+            <animateMotion dur="1.1s" repeatCount="indefinite" path="M228 88 H300" />
+          </circle>
+        </svg>
+        <div className="absolute left-5 top-[60px] w-[208px] rounded-lg border border-frame-border bg-canvas px-3 py-2.5">
+          <p className="flex items-center gap-1.5 font-medium">
+            <HardDrivesIcon size={13} className="text-muted-foreground" /> server-1
+          </p>
+          <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">203.0.113.10</p>
+        </div>
+        <div className="absolute bottom-3 left-[300px] right-4 top-3 rounded-lg border border-dashed border-border-strong p-2.5">
+          <p className="flex items-center gap-2 text-[12px]">
+            {s.replicas} replicas
+            <span className="inline-flex items-center gap-1 text-muted-foreground">
+              <span className={`size-1.5 rounded-full ${s.ready === s.replicas ? "bg-success" : "bg-warning"}`} />
+              {s.ready} healthy
+            </span>
+          </p>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {PODS.slice(0, s.replicas).map((pod, i) => {
+              const up = i < s.ready;
+              return (
+                <div key={pod} className="animate-fade-up rounded-md border border-frame-border bg-canvas px-2.5 py-1.5">
+                  <p className="truncate font-mono text-[11px]">shop-7d9f-{pod}</p>
+                  <p className="mt-0.5 flex items-center justify-between text-[11px] text-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <span className={`size-1.5 rounded-full ${up ? "bg-success" : "animate-pulse bg-warning"}`} />
+                      {up ? "Healthy" : "Starting"}
+                    </span>
+                    <span className={`tabular-nums ${up && hot ? "text-warning" : ""}`}>{up ? `${Math.max(5, cpu + [3, -4, 2, -2, 1][i])}%` : "—"}</span>
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </div>
+      </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-3">
-          {SERVERS.map((server, si) => {
-            const here = Array.from({ length: s.replicas }, (_, r) => r).filter((r) => r % SERVERS.length === si);
-            return (
-              <div key={server} className="rounded-xl border border-frame-border bg-muted p-3.5">
-                <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
-                  <HardDrivesIcon size={13} /> {server}
-                </p>
-                <div className="mt-3 flex h-6 gap-1.5">
-                  {here.map((r) => (
-                    <span
-                      key={r}
-                      className={`size-6 animate-fade-up rounded-md ${r >= 2 ? "bg-success/70" : "bg-primary/70"}`}
-                    />
-                  ))}
-                </div>
-                <p className="mt-2.5 text-[12px] text-muted-foreground">
-                  {here.length} {here.length === 1 ? "replica" : "replicas"}
-                </p>
-              </div>
-            );
-          })}
+      <div className="mt-4 grid grid-cols-2 gap-4">
+        <div className="rounded-xl border border-frame-border bg-muted">
+          <p className="px-3.5 pt-3 text-[12px] font-medium text-muted-foreground">Production</p>
+          <Row icon={CheckIcon} label="Status">
+            <span className="rounded-md bg-success/15 px-1.5 py-0.5 text-[11.5px] text-success">Ready</span>
+          </Row>
+          <Row icon={StackIcon} label="Replicas">
+            <span className="flex gap-0.5" aria-hidden>
+              {Array.from({ length: s.replicas }, (_, i) => (
+                <span key={i} className={`h-3.5 w-1.5 rounded-[2px] ${i < s.ready ? "bg-success" : "bg-warning/80"}`} />
+              ))}
+            </span>
+            <span className="tabular-nums">
+              {s.ready} <span className="text-muted-foreground">of {s.replicas} ready</span>
+            </span>
+            {s.saved ? <span className="animate-fade-up rounded-md bg-accent px-1.5 py-0.5 text-[11.5px] text-muted-foreground">autoscaling 2–{s.max}</span> : null}
+          </Row>
+        </div>
+        <div className="rounded-xl border border-frame-border bg-muted px-3.5 py-3">
+          <p className="text-[12px] font-medium text-muted-foreground">Resources</p>
+          <div className="mt-3 space-y-3">
+            <Bar label="CPU" value={`${cpu}%`} part={cpu} hot={hot} />
+            <Bar label="Memory" value={`${(0.4 * s.replicas).toFixed(1)} of ${s.replicas} GB`} part={40} />
+          </div>
         </div>
       </div>
 
       {/* As the dashboard's Scale dialog. */}
-      <div className="self-start rounded-xl border border-frame-border bg-muted p-4">
-        <p className="text-[15px] font-semibold">Scale shop</p>
-        <div className="mt-4 flex items-start gap-3">
-          <span
-            data-demo="auto"
-            className={`mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${s.auto ? "bg-primary" : "bg-foreground/20"} ${press(pressed, "auto")}`}
-          >
-            <span className={`size-4 rounded-full bg-white transition-transform duration-200 ${s.auto ? "translate-x-4" : ""}`} />
-          </span>
-          <span>
-            <span className="block font-medium">Autoscale</span>
-            <span className="mt-0.5 block text-[12px] text-muted-foreground">
-              Add and remove replicas as CPU use changes.
-            </span>
-          </span>
-        </div>
+      <div
+        className={`absolute inset-0 flex items-start justify-center bg-background/50 pt-16 transition-opacity duration-200 ${s.dialog ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      >
         <div
-          className={`grid transition-[grid-template-rows,opacity] duration-300 ${s.auto ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+          className={`w-[400px] rounded-2xl border border-card-border bg-muted p-5 shadow-pop transition-[scale] duration-200 ${s.dialog ? "scale-100" : "scale-95"}`}
         >
-          <div className="min-h-0 overflow-hidden">
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              <Stepper label="Minimum" value="2" />
-              <Stepper label="Maximum" value={String(s.max)} plus="max-plus" pressed={pressed} />
-              <Stepper label="CPU target" value="70%" />
+          <p className="text-[15px] font-semibold">Scale shop</p>
+          <p className="mt-1 text-[12.5px] text-muted-foreground">Running replicas keep serving.</p>
+          <div className="mt-4 flex items-start gap-3">
+            <span
+              data-demo="auto"
+              className={`mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${s.auto ? "bg-primary" : "bg-foreground/20"} ${press(pressed, "auto")}`}
+            >
+              <span className={`size-4 rounded-full bg-white transition-transform duration-200 ${s.auto ? "translate-x-4" : ""}`} />
+            </span>
+            <span>
+              <span className="block font-medium">Autoscale</span>
+              <span className="mt-0.5 block text-[12px] text-muted-foreground">Add and remove replicas as CPU use changes.</span>
+            </span>
+          </div>
+          <div className={`grid transition-[grid-template-rows,opacity] duration-300 ${s.auto ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+            <div className="min-h-0 overflow-hidden">
+              <div className="mt-4 grid grid-cols-3 gap-2">
+                <Stepper label="Minimum" value="2" />
+                <Stepper label="Maximum" value={String(s.max)} plus="max-plus" pressed={pressed} />
+                <Stepper label="CPU target" value="70%" />
+              </div>
             </div>
           </div>
-        </div>
-        <div className="mt-4 flex items-center justify-end border-t border-frame-border pt-3">
-          {s.saved ? (
-            <span className="inline-flex h-8 items-center gap-1.5 text-[12.5px] text-success">
-              <CheckIcon size={13} weight="bold" /> Autoscaling, 2 to {s.max} replicas
-            </span>
-          ) : (
+          <div className="mt-5 flex items-center justify-end gap-2">
+            <span className="inline-flex h-8 items-center rounded-full px-3.5 text-[12.5px] font-medium text-muted-foreground">Cancel</span>
             <span
               data-demo="save-scale"
-              className={`btn-emerge inline-flex h-8 items-center rounded-full px-4 text-[12.5px] font-medium text-primary-foreground ${press(pressed, "save-scale")} ${s.auto ? "" : "opacity-50"}`}
+              className={`btn-emerge inline-flex h-8 items-center rounded-full px-4 text-[12.5px] font-medium text-primary-foreground ${press(pressed, "save-scale")}`}
             >
               {s.auto ? "Save autoscaling" : "Scale to 2"}
             </span>
-          )}
+          </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** A row of a card on the service page: an icon and a label, then the value. */
+function Row({ icon: RowIcon, label, children }: { icon: Icon; label: string; children: ReactNode }) {
+  return (
+    <div className="flex h-10 items-center gap-2.5 border-t border-divider px-3.5 first-of-type:border-t-0">
+      <RowIcon size={13} className="shrink-0 text-muted-foreground" />
+      <span className="w-20 shrink-0 text-muted-foreground">{label}</span>
+      <span className="flex min-w-0 items-center gap-2">{children}</span>
+    </div>
+  );
+}
+
+function Bar({ label, value, part, hot = false }: { label: string; value: string; part: number; hot?: boolean }) {
+  return (
+    <div>
+      <p className="flex justify-between text-[12px]">
+        <span className="text-muted-foreground">{label}</span>
+        <span className={`tabular-nums transition-colors ${hot ? "text-warning" : ""}`}>{value}</span>
+      </p>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-foreground/[0.07]">
+        <div className={`h-full rounded-full transition-[width,background-color] duration-500 ${hot ? "bg-warning" : "bg-primary"}`} style={{ width: `${part}%` }} />
       </div>
     </div>
   );
