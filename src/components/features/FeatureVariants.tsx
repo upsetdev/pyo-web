@@ -32,7 +32,8 @@ export function AskSection() {
           <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-muted-foreground">
             Too many features to list. Say what you run, and your AI explains the rest.
           </p>
-          <ul className="mt-8 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+          {/* Phones go straight from the line to the ask. */}
+          <ul className="mt-8 hidden gap-x-6 gap-y-3 sm:grid sm:grid-cols-2">
             {BEST.map(([icon, title], i) => (
               <li key={title} className="flex items-center gap-3 text-[14px] font-medium">
                 <IconTile icon={icon} color={iconColor(i)} />
