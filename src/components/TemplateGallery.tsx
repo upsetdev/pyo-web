@@ -16,7 +16,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import data from "~/data/templates.json";
-import { isOfficial, OfficialMark, TemplateAuthor } from "./TemplateAuthor";
+import { isOfficial, TemplateAuthor } from "./TemplateAuthor";
 import { TemplateLogo } from "./TemplateLogo";
 
 // The dashboard's Templates page, for browsing: its categories, search and
@@ -152,11 +152,10 @@ export function TemplateGallery() {
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1 text-[14px] font-semibold">
                         <span className="truncate">{t.name}</span>
-                        {isOfficial(t) ? <OfficialMark /> : null}
                       </span>
                       <span className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
                         <span className="truncate">
-                          {categoryLabel(t.category)}
+                          <span className="badge">{categoryLabel(t.category)}</span>
                           {isOfficial(t) ? null : (
                             <>
                               {" · "}

@@ -11,7 +11,6 @@ import { Install } from "~/components/Sections";
 import { PageSky } from "~/components/PageSky";
 import {
   isOfficial,
-  OfficialMark,
   TemplateAuthor,
 } from "~/components/TemplateAuthor";
 import { TemplateLogo } from "~/components/TemplateLogo";
@@ -158,16 +157,14 @@ function TemplatePage() {
           </ol>
         </nav>
         <div className="mt-8 flex items-center gap-3">
-          <TemplateLogo template={t} />
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
-            {categoryLabel(t.category)}
+            <span className="badge">{categoryLabel(t.category)}</span>
             {/* Official ones are Pyo's own, so only others name their author. */}
             {isOfficial(t) ? null : (
               <span className="badge">
                 <TemplateAuthor template={t} link />
               </span>
             )}
-            {isOfficial(t) ? <OfficialMark /> : null}
           </span>
         </div>
         <h1 className="mt-5 max-w-3xl text-balance text-[34px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[48px]">
@@ -389,10 +386,9 @@ function TemplatePage() {
                 <span className="min-w-0">
                   <span className="flex items-center gap-1 text-[14px] font-semibold">
                     <span className="truncate">{o.name}</span>
-                    {isOfficial(o) ? <OfficialMark /> : null}
                   </span>
                   <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted-foreground">
-                    <span className="truncate">{categoryLabel(o.category)}</span>
+                    <span className="badge">{categoryLabel(o.category)}</span>
                     {isOfficial(o) ? null : (
                       <span className="badge">
                         <TemplateAuthor template={o} />

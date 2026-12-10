@@ -1,24 +1,8 @@
-import { SealCheckIcon } from "@phosphor-icons/react";
 import { site } from "~/config/site";
 
 type Author = { tier: string; author: string };
 
 export const isOfficial = (t: Author) => t.tier === "official";
-
-/** Blue check beside the name of a template the Pyo team maintains. */
-export function OfficialMark({ size = 14 }: { size?: number }) {
-  return (
-    <SealCheckIcon
-      size={size}
-      weight="fill"
-      role="img"
-      aria-label="Official template"
-      className="shrink-0 text-primary"
-    >
-      <title>Official template</title>
-    </SealCheckIcon>
-  );
-}
 
 /** Who wrote a template. On cards it's text: the whole card is already a link. */
 export function TemplateAuthor({

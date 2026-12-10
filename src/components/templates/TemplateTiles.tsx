@@ -2,7 +2,6 @@ import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import data from "~/data/templates.json";
-import { isOfficial, OfficialMark } from "../TemplateAuthor";
 import { TemplateLogo } from "../TemplateLogo";
 
 // The templates list, as the home page's templates: a search, the
@@ -84,11 +83,10 @@ export function TemplateTiles() {
                 <span>
                   <span className="flex items-center gap-1 text-[14px] font-semibold">
                     <span className="truncate">{t.name}</span>
-                    {isOfficial(t) ? <OfficialMark /> : null}
                   </span>
                   <span className="mt-1 line-clamp-2 block text-[12.5px] leading-relaxed text-muted-foreground">{t.description}</span>
                 </span>
-                <span className="mt-auto text-[12px] text-muted-foreground/80">{categoryLabel(t.category)}</span>
+                <span className="badge mt-auto self-start">{categoryLabel(t.category)}</span>
               </Link>
             </li>
           ))}
