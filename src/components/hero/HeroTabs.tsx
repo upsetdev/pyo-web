@@ -1,7 +1,6 @@
 import {
   ArrowsOutIcon,
   ChartBarIcon,
-  ChartLineUpIcon,
   CheckIcon,
   CubeIcon,
   DatabaseIcon,
@@ -140,7 +139,7 @@ const SECTIONS: Section[] = [
   },
   {
     label: "Scale",
-    icon: ChartLineUpIcon,
+    icon: ArrowsOutIcon,
     steps: [
       { t: "set", s: { visit: false } },
       { t: "wait", ms: 700 },
