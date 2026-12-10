@@ -161,9 +161,12 @@ function TemplatePage() {
           <TemplateLogo template={t} />
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
             {categoryLabel(t.category)}
-            <span className="badge">
-              <TemplateAuthor template={t} link />
-            </span>
+            {/* Official ones are Pyo's own, so only others name their author. */}
+            {isOfficial(t) ? null : (
+              <span className="badge">
+                <TemplateAuthor template={t} link />
+              </span>
+            )}
             {isOfficial(t) ? <OfficialMark /> : null}
           </span>
         </div>
@@ -390,9 +393,11 @@ function TemplatePage() {
                   </span>
                   <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted-foreground">
                     <span className="truncate">{categoryLabel(o.category)}</span>
-                    <span className="badge">
-                      <TemplateAuthor template={o} />
-                    </span>
+                    {isOfficial(o) ? null : (
+                      <span className="badge">
+                        <TemplateAuthor template={o} />
+                      </span>
+                    )}
                   </span>
                 </span>
               </Link>

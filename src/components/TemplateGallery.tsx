@@ -156,8 +156,13 @@ export function TemplateGallery() {
                       </span>
                       <span className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
                         <span className="truncate">
-                          {categoryLabel(t.category)} ·{" "}
-                          <TemplateAuthor template={t} />
+                          {categoryLabel(t.category)}
+                          {isOfficial(t) ? null : (
+                            <>
+                              {" · "}
+                              <TemplateAuthor template={t} />
+                            </>
+                          )}
                         </span>
                       </span>
                     </span>
