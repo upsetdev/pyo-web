@@ -1,5 +1,5 @@
 import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
-import { type KeyboardEvent, useId, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useState } from "react";
 import { AGENT_ICONS } from "../agentIcons";
 
 // "Ask your AI about Pyo": the visitor says what they run, and the prompt goes
@@ -26,6 +26,52 @@ const ASK = [
   { name: "Claude", icon: mark("Claude"), url: (p: string) => `https://claude.ai/new?q=${encodeURIComponent(p)}` },
 ];
 
+/** What the empty box types out, one after another. */
+const EXAMPLES = [
+  "Next.js on Vercel",
+  "Laravel and MySQL",
+  "Rails on Heroku",
+  "Django and Postgres on AWS",
+  "A WordPress site",
+  "FastAPI on Render",
+];
+
+/**
+ * The placeholder, typed out a letter at a time, held, then erased for the
+ * next. It stops once there's text in the box. With reduced motion it is
+ * the first example, still.
+ */
+function useTyped(run: boolean) {
+  const [text, setText] = useState(EXAMPLES[0]);
+  useEffect(() => {
+    if (!run || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let item = 0;
+    let shown = EXAMPLES[0].length;
+    let erasing = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      const word = EXAMPLES[item];
+      if (!erasing && shown === word.length) {
+        erasing = true;
+        timer = setTimeout(tick, 1800);
+        return;
+      }
+      if (erasing && shown === 0) {
+        erasing = false;
+        item = (item + 1) % EXAMPLES.length;
+        timer = setTimeout(tick, 300);
+        return;
+      }
+      shown += erasing ? -1 : 1;
+      setText(EXAMPLES[item].slice(0, shown));
+      timer = setTimeout(tick, erasing ? 28 : 65);
+    };
+    timer = setTimeout(tick, 1800);
+    return () => clearTimeout(timer);
+  }, [run]);
+  return text;
+}
+
 /**
  * A chat box: the visitor says what they run, then sends the prompt to ChatGPT
  * or Claude, or copies it for any other agent. `compact` is the same on one
@@ -36,6 +82,7 @@ export function AskAI({ compact = false, about }: { compact?: boolean; about?: s
   const [copied, setCopied] = useState(false);
   const id = useId();
   const text = prompt(stack, about);
+  const typed = useTyped(!compact && !stack);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
@@ -129,7 +176,7 @@ export function AskAI({ compact = false, about }: { compact?: boolean; about?: s
       value={stack}
       onChange={(e) => setStack(e.target.value)}
       onKeyDown={send}
-      placeholder="Next.js on Vercel"
+      placeholder={typed}
       rows={3}
       className="block w-full resize-none bg-transparent px-4 pt-4 text-[16px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
     />
