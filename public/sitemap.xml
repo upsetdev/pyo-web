@@ -16,7 +16,16 @@
     <loc>https://pyo.dev/sandbox</loc>
   </url>
   <url>
+    <loc>https://pyo.dev/db</loc>
+  </url>
+  <url>
     <loc>https://pyo.dev/sponsors</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/contact</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/deploy</loc>
   </url>
   <url>
     <loc>https://pyo.dev/templates/prometheus</loc>
@@ -184,6 +193,12 @@
     <loc>https://pyo.dev/docs/activity</loc>
   </url>
   <url>
+    <loc>https://pyo.dev/docs/admin-sign-in</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/alerts</loc>
+  </url>
+  <url>
     <loc>https://pyo.dev/docs/api</loc>
   </url>
   <url>
@@ -197,6 +212,18 @@
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/account/get-meta</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/api/reference/alerts/add-alert-channel</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/api/reference/alerts/remove-alert-channel</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/api/reference/alerts/test-alert-channel</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/api/reference/alerts/update-alert-channel</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/backups/remove-team-backup-settings</loc>
@@ -232,22 +259,40 @@
     <loc>https://pyo.dev/docs/api/reference/clusters/discard-cluster-draft</loc>
   </url>
   <url>
+    <loc>https://pyo.dev/docs/api/reference/clusters/get-cluster-tunnel</loc>
+  </url>
+  <url>
     <loc>https://pyo.dev/docs/api/reference/clusters/remove-cluster</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/api/reference/clusters/remove-cluster-tunnel</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/clusters/rotate-agent-token</loc>
   </url>
   <url>
+    <loc>https://pyo.dev/docs/api/reference/clusters/rotate-tunnel-token</loc>
+  </url>
+  <url>
     <loc>https://pyo.dev/docs/api/reference/clusters/set-cluster-free-domain-address</loc>
   </url>
   <url>
+    <loc>https://pyo.dev/docs/api/reference/clusters/set-cluster-preview-domain</loc>
+  </url>
+  <url>
     <loc>https://pyo.dev/docs/api/reference/clusters/set-cluster-public-traffic</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/api/reference/clusters/set-cluster-traffic</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/clusters/set-cluster-web-proxy-protocol</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/clusters/update-cluster</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/api/reference/clusters/update-cluster-agent</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/cron-jobs/list-cron-runs</loc>
@@ -266,6 +311,9 @@
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/databases/check-database-import</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/api/reference/databases/complete-database-dump-upload</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/databases/connect-database</loc>
@@ -290,6 +338,9 @@
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/databases/get-database-analytics</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/api/reference/databases/get-database-dump-upload</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/databases/get-database-logs</loc>
@@ -331,19 +382,40 @@
     <loc>https://pyo.dev/docs/api/reference/databases/upload-database-dump</loc>
   </url>
   <url>
+    <loc>https://pyo.dev/docs/api/reference/databases/upload-database-dump-part</loc>
+  </url>
+  <url>
     <loc>https://pyo.dev/docs/api/reference/deployments/cancel</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/api/reference/deployments/complete-source-upload</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/deployments/create-deploy-hook</loc>
   </url>
   <url>
+    <loc>https://pyo.dev/docs/api/reference/deployments/create-source-upload</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/api/reference/deployments/delete-preview</loc>
+  </url>
+  <url>
     <loc>https://pyo.dev/docs/api/reference/deployments/deploy</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/api/reference/deployments/get-source-upload</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/api/reference/deployments/redeploy-preview</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/deployments/remove-deploy-hook</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/deployments/reveal-deploy-hook</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/api/reference/deployments/upload-source-part</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/domains/create-dns-record</loc>
@@ -356,6 +428,9 @@
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/domains/replace-certificate</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/api/reference/domains/set-domain-tunnel</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/domains/upload-certificate</loc>
@@ -505,6 +580,9 @@
     <loc>https://pyo.dev/docs/api/reference/projects/list-platform-imports</loc>
   </url>
   <url>
+    <loc>https://pyo.dev/docs/api/reference/projects/plan-compose-sync</loc>
+  </url>
+  <url>
     <loc>https://pyo.dev/docs/api/reference/projects/preview-compose</loc>
   </url>
   <url>
@@ -515,6 +593,9 @@
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/projects/start-platform-import</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/api/reference/projects/sync-compose</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/api/reference/projects/update-project</loc>
@@ -661,6 +742,9 @@
     <loc>https://pyo.dev/docs/api/reference/teams/invite-member</loc>
   </url>
   <url>
+    <loc>https://pyo.dev/docs/api/reference/teams/list-audit-log</loc>
+  </url>
+  <url>
     <loc>https://pyo.dev/docs/api/reference/teams/remove-member</loc>
   </url>
   <url>
@@ -703,6 +787,9 @@
     <loc>https://pyo.dev/docs/api/reference/volumes/restore-volume</loc>
   </url>
   <url>
+    <loc>https://pyo.dev/docs/audit-log</loc>
+  </url>
+  <url>
     <loc>https://pyo.dev/docs/backups</loc>
   </url>
   <url>
@@ -724,7 +811,37 @@
     <loc>https://pyo.dev/docs/cli/pyo-jsonc</loc>
   </url>
   <url>
+    <loc>https://pyo.dev/docs/cloud</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/cloud/agent-updates</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/cloud/billing</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/cloud/data</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/cloud/differences</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/cloud/getting-started</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/cloud/moving-to-self-hosted</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/cloud/security</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/cloud/server-requirements</loc>
+  </url>
+  <url>
     <loc>https://pyo.dev/docs/cloudflare</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/cloudflare-tunnel</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/clusters</loc>
@@ -745,10 +862,16 @@
     <loc>https://pyo.dev/docs/deploy/cron-jobs</loc>
   </url>
   <url>
+    <loc>https://pyo.dev/docs/deploy/deploy-button</loc>
+  </url>
+  <url>
     <loc>https://pyo.dev/docs/deploy/environment</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/deploy/hooks</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/deploy/previews</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/deploy/rollbacks</loc>
@@ -863,6 +986,9 @@
   </url>
   <url>
     <loc>https://pyo.dev/docs/templates</loc>
+  </url>
+  <url>
+    <loc>https://pyo.dev/docs/two-factor</loc>
   </url>
   <url>
     <loc>https://pyo.dev/docs/uninstall</loc>
