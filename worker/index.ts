@@ -3,6 +3,9 @@ import { HOME_LINK, markdownPath, wantsMarkdown } from "./markdown";
 
 type Env = { ASSETS: { fetch(input: Request): Promise<Response> } };
 
+/** The about page moved to upset.dev. */
+const ABOUT = "https://upset.dev/about";
+
 /** The response with these headers set, and Accept in Vary. */
 function withHeaders(res: Response, set: Record<string, string>): Response {
   const out = new Response(res.body, res);
@@ -15,6 +18,14 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const home = url.pathname === "/";
+    // Old links to /about follow it to upset.dev. A `public/_redirects`
+    // would do it too, but the release scripts refuse one (publish.ts):
+    // they decide how pyo.dev answers for the scripts.
+    if (url.pathname.replace(/\/$/, "") === "/about") {
+      return withHeaders(Response.redirect(ABOUT, 301), {
+        "X-Content-Type-Options": "nosniff",
+      });
+    }
     const path = markdownPath(url.pathname);
     if (path && (request.method === "GET" || request.method === "HEAD") && wantsMarkdown(request.headers.get("Accept"))) {
       const md = await env.ASSETS.fetch(new Request(new URL(path, url), request));
