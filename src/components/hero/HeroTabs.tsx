@@ -728,44 +728,59 @@ function Scale({ s, pressed }: { s: State; pressed: string | null }) {
         ))}
       </div>
 
-      {/* The traffic canvas: the entry server, then the replicas. */}
-      <div className="relative mt-4 h-[176px] rounded-xl border border-frame-border bg-muted">
-        <svg className="absolute inset-0" width="100%" height="100%" aria-hidden>
-          <path d="M228 88 C268 88 268 88 300 88" fill="none" strokeWidth={1.5} style={{ stroke: "hsl(var(--primary) / 0.55)" }} />
-          <circle r={3.5} style={{ fill: "hsl(var(--primary))" }}>
-            <animateMotion dur="1.1s" repeatCount="indefinite" path="M228 88 H300" />
-          </circle>
-        </svg>
-        <div className="absolute left-5 top-[60px] w-[208px] rounded-lg border border-frame-border bg-canvas px-3 py-2.5">
-          <p className="flex items-center gap-1.5 font-medium">
-            <HardDrivesIcon size={13} className="text-muted-foreground" /> server-1
-          </p>
-          <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">203.0.113.10</p>
-        </div>
-        <div className="absolute bottom-3 left-[300px] right-4 top-3 rounded-lg border border-dashed border-border-strong p-2.5">
-          <p className="flex items-center gap-2 text-[12px]">
-            {s.replicas} replicas
-            <span className="inline-flex items-center gap-1 text-muted-foreground">
-              <span className={`size-1.5 rounded-full ${s.ready === s.replicas ? "bg-success" : "bg-warning"}`} />
-              {s.ready} healthy
-            </span>
-          </p>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {PODS.slice(0, s.replicas).map((pod, i) => {
-              const up = i < s.ready;
-              return (
-                <div key={pod} className="animate-fade-up rounded-md border border-frame-border bg-canvas px-2.5 py-1.5">
-                  <p className="truncate font-mono text-[11px]">shop-7d9f-{pod}</p>
-                  <p className="mt-0.5 flex items-center justify-between text-[11px] text-muted-foreground">
-                    <span className="inline-flex items-center gap-1">
+      {/* The traffic canvas, as the dashboard draws it: the entry server, then
+          the replicas as one column of rows. Past four, the last row counts
+          the rest. */}
+      <div className="mt-4 h-[200px] rounded-xl border border-frame-border bg-muted">
+        <div className="relative mx-auto h-full w-[600px]">
+          <svg className="absolute left-[208px] top-1/2 -translate-y-1/2" width={72} height={8} aria-hidden>
+            <path d="M0 4 H72" fill="none" strokeWidth={1.5} style={{ stroke: "hsl(var(--primary) / 0.55)" }} />
+            <circle r={3.5} cy={4} style={{ fill: "hsl(var(--primary))" }}>
+              <animate attributeName="cx" from="0" to="72" dur="1.1s" repeatCount="indefinite" />
+            </circle>
+          </svg>
+          <div className="absolute left-0 top-1/2 w-[208px] -translate-y-1/2 rounded-lg border border-frame-border bg-canvas px-3 py-2.5">
+            <p className="flex items-center gap-1.5 font-medium">
+              <HardDrivesIcon size={13} className="text-muted-foreground" /> server-1
+            </p>
+            <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">203.0.113.10</p>
+          </div>
+          <div className="absolute bottom-3 left-[280px] right-0 top-3 rounded-lg border border-dashed border-border-strong p-2.5">
+            <p className="flex items-center gap-2 text-[12px] leading-[18px]">
+              {s.replicas} replicas
+              <span className="inline-flex items-center gap-1 text-muted-foreground">
+                <span className={`size-1.5 rounded-full ${s.ready === s.replicas ? "bg-success" : "bg-warning"}`} />
+                {s.ready} healthy
+              </span>
+            </p>
+            <ul className="mt-2 space-y-1.5">
+              {PODS.slice(0, s.replicas > 4 ? 3 : s.replicas).map((pod, i) => {
+                const up = i < s.ready;
+                return (
+                  <li
+                    key={pod}
+                    className="flex h-7 animate-fade-up items-center gap-2 rounded-lg border border-frame-border bg-canvas px-1.5 text-[11px]"
+                  >
+                    <span className="flex size-5 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
+                      <CubeIcon size={11} />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate font-mono">shop-7d9f-{pod}</span>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-muted-foreground">
                       <span className={`size-1.5 rounded-full ${up ? "bg-success" : "animate-pulse bg-warning"}`} />
                       {up ? "Healthy" : "Starting"}
                     </span>
-                    <span className={`tabular-nums ${up && hot ? "text-warning" : ""}`}>{up ? `${Math.max(5, cpu + [3, -4, 2, -2, 1][i])}%` : "—"}</span>
-                  </p>
-                </div>
-              );
-            })}
+                    <span className={`w-8 shrink-0 text-right tabular-nums ${up && hot ? "text-warning" : "text-muted-foreground"}`}>
+                      {up ? `${Math.max(5, cpu + [3, -4, 2, -2, 1][i])}%` : "—"}
+                    </span>
+                  </li>
+                );
+              })}
+              {s.replicas > 4 ? (
+                <li className="flex h-7 animate-fade-up items-center rounded-lg border border-dashed border-border-strong px-2.5 text-[11px] text-muted-foreground">
+                  +{s.replicas - 3} more
+                </li>
+              ) : null}
+            </ul>
           </div>
         </div>
       </div>
