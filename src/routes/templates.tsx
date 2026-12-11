@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Install } from "~/components/Sections";
 import { PageSky } from "~/components/PageSky";
-import { TemplateGallery } from "~/components/TemplateGallery";
+import { TemplateTiles } from "~/components/templates/TemplateTiles";
 import data from "~/data/templates.json";
 import { seo } from "~/lib/seo";
 
@@ -33,7 +33,7 @@ function TemplatesPage() {
           aria-label="Templates"
           className="mx-auto max-w-6xl px-5 pt-4"
         >
-          <TemplateGallery />
+          <TemplateTiles />
         </section>
         <Install />
     </main>

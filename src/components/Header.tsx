@@ -162,15 +162,10 @@ export function Header() {
             </Link>
           </nav>
         <div className="flex shrink-0 items-center justify-self-end gap-1 lg:gap-1.5">
-          {/* The way to Pyo Cloud joins the header once the page has scrolled.
-              Its place is kept, so nothing moves when it shows. */}
-          <div
-            className={`mr-1.5 transition-[opacity,visibility] duration-200 ${atTop ? "invisible opacity-0" : ""}`}
-          >
-            <ButtonLink href={site.cloudUrl} size="sm">
-              Pyo Cloud
-            </ButtonLink>
-          </div>
+          {/* The way to Pyo Cloud, always in the header. */}
+          <ButtonLink href={site.cloudUrl} size="sm" className="mr-1.5">
+            Pyo Cloud
+          </ButtonLink>
           <GithubLink cramped />
           <button
             type="button"

@@ -10,8 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as ArchitectureRouteImport } from './routes/architecture'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DbRouteImport } from './routes/db'
 import { Route as DeployRouteImport } from './routes/deploy'
 import { Route as DocsSearchDotjsonRouteImport } from './routes/docs-search[.]json'
@@ -31,14 +31,14 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ArchitectureRoute = ArchitectureRouteImport.update({
   id: '/architecture',
   path: '/architecture',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DbRoute = DbRouteImport.update({
@@ -109,8 +109,8 @@ const VsCompetitorRoute = VsCompetitorRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
   '/architecture': typeof ArchitectureRoute
+  '/contact': typeof ContactRoute
   '/db': typeof DbRoute
   '/deploy': typeof DeployRoute
   '/docs-search.json': typeof DocsSearchDotjsonRoute
@@ -127,8 +127,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
   '/architecture': typeof ArchitectureRoute
+  '/contact': typeof ContactRoute
   '/db': typeof DbRoute
   '/deploy': typeof DeployRoute
   '/docs-search.json': typeof DocsSearchDotjsonRoute
@@ -146,8 +146,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
   '/architecture': typeof ArchitectureRoute
+  '/contact': typeof ContactRoute
   '/db': typeof DbRoute
   '/deploy': typeof DeployRoute
   '/docs-search.json': typeof DocsSearchDotjsonRoute
@@ -166,8 +166,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/about'
     | '/architecture'
+    | '/contact'
     | '/db'
     | '/deploy'
     | '/docs-search.json'
@@ -184,8 +184,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/about'
     | '/architecture'
+    | '/contact'
     | '/db'
     | '/deploy'
     | '/docs-search.json'
@@ -202,8 +202,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/about'
     | '/architecture'
+    | '/contact'
     | '/db'
     | '/deploy'
     | '/docs-search.json'
@@ -221,8 +221,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AboutRoute: typeof AboutRoute
   ArchitectureRoute: typeof ArchitectureRoute
+  ContactRoute: typeof ContactRoute
   DbRoute: typeof DbRoute
   DeployRoute: typeof DeployRoute
   DocsSearchDotjsonRoute: typeof DocsSearchDotjsonRoute
@@ -247,18 +247,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/architecture': {
       id: '/architecture'
       path: '/architecture'
       fullPath: '/architecture'
       preLoaderRoute: typeof ArchitectureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/db': {
@@ -357,8 +357,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AboutRoute: AboutRoute,
   ArchitectureRoute: ArchitectureRoute,
+  ContactRoute: ContactRoute,
   DbRoute: DbRoute,
   DeployRoute: DeployRoute,
   DocsSearchDotjsonRoute: DocsSearchDotjsonRoute,

@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Features } from "~/components/Features";
-import { Hero } from "~/components/Hero";
+import { HeroFlow } from "~/components/hero/HeroFlow";
+import { CursorDemo } from "~/components/hero/HeroTabs";
+import { AskSection, TemplatesSection } from "~/components/features/FeatureVariants";
 import { Install } from "~/components/Sections";
-import { Tour } from "~/components/Tour";
+import { StackLogos } from "~/components/StackLogos";
 import { site } from "~/config/site";
 import { seo } from "~/lib/seo";
 
@@ -42,10 +43,13 @@ export const Route = createFileRoute("/")({
 function Home() {
   return (
     <main>
-      <Hero />
-      <Tour />
-      <Features />
-      <Install />
+      <HeroFlow />
+      <StackLogos />
+      <CursorDemo />
+      <AskSection />
+      <TemplatesSection />
+      {/* The home page keeps one space between its sections. */}
+      <Install space="pt-24 sm:pt-32" />
     </main>
   );
 }

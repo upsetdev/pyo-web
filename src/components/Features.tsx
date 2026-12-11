@@ -287,7 +287,7 @@ export function FeatureCard({
 }
 
 /** One feature in a group's list: its icon and its name, linking to its page if any. */
-function FeatureName({
+export function FeatureName({
   icon: ItemIcon,
   color,
   title,
@@ -376,7 +376,7 @@ const SHOWN = [...templates.filter((t) => t.featured), ...templates.filter((t) =
   .filter((t) => t.logo)
   .slice(0, 11);
 
-function TemplatesShowcase() {
+export function TemplatesShowcase() {
   const more = templates.length - SHOWN.length;
   return (
     <div id="templates" className="mt-16 scroll-mt-20 lg:mt-24">

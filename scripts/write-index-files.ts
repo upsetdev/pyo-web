@@ -92,7 +92,7 @@ const paths = [
   "/sandbox",
   "/db",
   "/sponsors",
-  "/about",
+  "/contact",
   "/deploy",
   ...templates.map((t: { id: string }) => `/templates/${t.id}`),
   ...COMPETITORS.map((c) => `/vs/${c.slug}`),

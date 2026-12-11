@@ -11,9 +11,9 @@ import { Logo } from "./Logo";
 import { FooterMark } from "./FooterMark";
 
 /** The call to install: one line, a button that copies the command, the prompt for a coding agent, and the command under them. */
-export function Install() {
+export function Install({ space = "pt-28 sm:pt-40" }: { space?: string }) {
   return (
-    <section id="install" className="scroll-mt-14 px-5 pt-28 sm:pt-40">
+    <section id="install" className={`scroll-mt-14 px-5 ${space}`}>
       <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
         <h2 className="text-balance text-[34px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[52px]">
           Get Pyo running on your server
@@ -158,10 +158,16 @@ export function Footer() {
             </li>
           ))}
         </FooterColumn>
-        <FooterColumn title="Company">
+        <FooterColumn title="Pyo">
+          {/* About is upset.dev's page: it makes Pyo. */}
+          <li>
+            <a href="https://upset.dev/about" className={FOOTER_LINK}>
+              About
+            </a>
+          </li>
           {(
             [
-              ["About", "/about"],
+              ["Contact", "/contact"],
               ["Terms", "/terms"],
               ["Privacy", "/privacy"],
               ["DPA", "/dpa"],
