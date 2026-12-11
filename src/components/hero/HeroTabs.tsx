@@ -248,6 +248,12 @@ export function CursorDemo() {
   const root = useRef<HTMLElement>(null);
   /** It has been on screen: the script runs from then on. */
   const [seen, setSeen] = useState(false);
+  // Two drafts of the Automate tab, compared with ?automate=1 or ?automate=2.
+  // Read after mount, so the server's page and the browser's first one agree.
+  const [draft, setDraft] = useState<Draft>(1);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("automate") === "2") setDraft(2);
+  }, []);
 
   const stage = useRef<HTMLDivElement>(null);
 
@@ -407,7 +413,11 @@ export function CursorDemo() {
                 opacity: measured ? 1 : 0,
               }}
             >
-              <Dashboard s={state} pressed={pressed} />
+              {draft === 2 ? (
+                <SideBySide s={state} pressed={pressed} />
+              ) : (
+                <Dashboard s={state} pressed={pressed} agent="terminal" />
+              )}
               <Arrow {...cursor} />
             </div>
           </div>
@@ -457,15 +467,33 @@ const NAV: { id: string; label: string; icon: Icon }[] = [
 const press = (pressed: string | null, id: string) =>
   `transition-transform duration-75 ease-out ${pressed === id ? "scale-[0.97]" : ""}`;
 
-function Dashboard({ s, pressed }: { s: State; pressed: string | null }) {
+/** Which draft of the Automate tab: the agent as a terminal over the dashboard, or as a window beside it. */
+type Draft = 1 | 2;
+
+/** The frame's last fifth fades out. */
+const FADE = {
+  maskImage: "linear-gradient(to bottom, #000 80%, transparent)",
+  WebkitMaskImage: "linear-gradient(to bottom, #000 80%, transparent)",
+};
+
+function Dashboard({
+  s,
+  pressed,
+  agent,
+  beside = false,
+}: {
+  s: State;
+  pressed: string | null;
+  /** How the agent shows on the Sandboxes page: its terminal over it, or not here at all. */
+  agent: "terminal" | "none";
+  /** One of two windows: the pair fades and sizes it. */
+  beside?: boolean;
+}) {
   const nav = s.page === "scale" ? "projects" : s.page === "agent" ? "sandboxes" : "deploy";
   return (
     <div
-      className="flex size-full flex-col rounded-t-2xl border-x border-t border-frame-border bg-muted"
-      style={{
-        maskImage: "linear-gradient(to bottom, #000 80%, transparent)",
-        WebkitMaskImage: "linear-gradient(to bottom, #000 80%, transparent)",
-      }}
+      className={`flex flex-col rounded-t-2xl border-x border-t border-frame-border bg-muted ${beside ? "h-full min-w-0 flex-1" : "size-full"}`}
+      style={beside ? undefined : FADE}
     >
       <div className="flex h-12 shrink-0 items-center justify-between px-4">
         <span className="flex items-center gap-2 text-[13px]">
@@ -496,9 +524,15 @@ function Dashboard({ s, pressed }: { s: State; pressed: string | null }) {
           {s.page === "new" ? <NewService s={s} pressed={pressed} /> : null}
           {s.page === "deploying" ? <Deploying s={s} pressed={pressed} /> : null}
           {s.page === "scale" ? <Scale s={s} pressed={pressed} /> : null}
-          {s.page === "agent" ? <Agent s={s} pressed={pressed} /> : null}
+          {s.page === "agent" ? <Sandboxes s={s} pressed={pressed} compact={beside} /> : null}
+          {s.page === "agent" && agent === "terminal" ? <AgentTerminal s={s} /> : null}
           <Popup open={s.page === "deploying" && s.visit} url="shop.example.com" />
-          <Popup open={s.page === "agent" && s.preview} url="3000-k2f9.sandbox.example.com" />
+          {/* Beside the terminal, so both stay in view. */}
+          <Popup
+            open={s.page === "agent" && s.preview}
+            url="3000-k2f9.sandbox.example.com"
+            at={agent === "terminal" ? "bottom-[132px] left-6" : undefined}
+          />
         </main>
       </div>
     </div>
@@ -506,10 +540,10 @@ function Dashboard({ s, pressed }: { s: State; pressed: string | null }) {
 }
 
 /** A browser window that opens over the page, with the live site. */
-function Popup({ open, url }: { open: boolean; url: string }) {
+function Popup({ open, url, at = "bottom-24 right-8" }: { open: boolean; url: string; at?: string }) {
   return (
     <div
-      className={`absolute bottom-24 right-8 w-[360px] overflow-hidden rounded-xl border border-card-border bg-muted shadow-pop transition-[opacity,scale,filter] duration-300 ${open ? "scale-100 opacity-100 blur-0" : "scale-90 opacity-0 blur-sm"}`}
+      className={`absolute ${at} w-[360px] overflow-hidden rounded-xl border border-card-border bg-muted shadow-pop transition-[opacity,scale,filter] duration-300 ${open ? "scale-100 opacity-100 blur-0" : "scale-90 opacity-0 blur-sm"}`}
     >
       <BrowserBar url={url} />
       <MiniSite live={open} />
@@ -910,69 +944,180 @@ const AGENT: { tool?: string; text: string; aside?: string }[] = [
   { text: "All 128 tests pass. The preview is up." },
 ];
 
-function Agent({ s, pressed }: { s: State; pressed: string | null }) {
-  const lines = AGENT.slice(0, s.agent + 1);
+/** The dashboard's Sandboxes page: what the agent's calls leave behind. */
+function Sandboxes({
+  s,
+  pressed,
+  compact = false,
+}: {
+  s: State;
+  pressed: string | null;
+  /** Beside another window: rows drop the template and keep the status short. */
+  compact?: boolean;
+}) {
   return (
-    <div className="grid h-full grid-cols-[330px_1fr] text-[13px]">
-      <div className="border-r border-frame-border p-4">
-        <p className="flex items-center gap-2 font-medium">
-          <RobotIcon size={15} className="text-[var(--series-3)]" /> Your AI agent
-        </p>
-        <ol className="mt-4 space-y-3">
-          {lines.map((l, i) =>
-            l.tool ? (
-              <li key={i} className="animate-fade-up rounded-lg border border-frame-border bg-muted px-3 py-2 font-mono text-[11.5px]">
-                <span className="text-primary">{l.tool}</span> {l.text}
-                <span className="mt-0.5 flex items-center gap-1.5 font-sans text-[12px] text-success">
-                  <CheckIcon size={11} weight="bold" /> {l.aside}
+    <div className="p-6 text-[13px]">
+      <p className="text-[19px] font-semibold tracking-tight">Sandboxes</p>
+      <p className="mt-1 text-muted-foreground">Each one is its own microVM, next to your app and data.</p>
+      <ul className="mt-5 divide-y divide-divider overflow-hidden rounded-xl border border-frame-border">
+        <SandboxRow name="ci-7" status="Paused" tone="bg-foreground/25" compact={compact} />
+        {s.agent >= 1 ? (
+          <SandboxRow
+            name="pr-42"
+            status={s.agent >= 2 ? (compact ? "Tests pass" : "Running · tests pass") : "Running"}
+            tone="bg-success"
+            fresh
+            compact={compact}
+            // The port the agent opened, on the sandbox's own row.
+            port={
+              s.agent >= 3 ? (
+                <span
+                  data-demo="preview"
+                  className={`inline-flex h-7 shrink-0 animate-fade-up items-center whitespace-nowrap rounded-full border border-input bg-card px-2.5 font-mono text-[11.5px] ${press(pressed, "preview")}`}
+                >
+                  3000-k2f9.sandbox.example.com ↗
                 </span>
-              </li>
-            ) : (
-              <li
-                key={i}
-                className={`animate-fade-up rounded-lg px-3 py-2 ${i === 0 ? "ml-6 bg-primary text-primary-foreground" : "bg-accent"}`}
-              >
-                {l.text}
-              </li>
-            ),
-          )}
-        </ol>
-      </div>
-      <div className="p-6">
-        <p className="text-[19px] font-semibold tracking-tight">Sandboxes</p>
-        <p className="mt-1 text-muted-foreground">Each one is its own microVM, next to your app and data.</p>
-        <ul className="mt-5 divide-y divide-divider overflow-hidden rounded-xl border border-frame-border">
-          <SandboxRow name="ci-7" status="Paused" tone="bg-foreground/25" />
-          {s.agent >= 1 ? (
-            <SandboxRow
-              name="pr-42"
-              status={s.agent >= 2 ? "Running · tests pass" : "Running"}
-              tone="bg-success"
-              fresh
-            />
-          ) : null}
-        </ul>
-        <div className={`mt-4 transition-opacity duration-300 ${s.agent >= 3 ? "opacity-100" : "opacity-0"}`}>
-          <p className="text-[12px] font-medium text-muted-foreground">Preview</p>
-          <span
-            data-demo="preview"
-            className={`mt-2 inline-flex h-9 items-center gap-2 rounded-full border border-input bg-card px-3.5 font-mono text-[12px] ${press(pressed, "preview")}`}
-          >
-            3000-k2f9.sandbox.example.com ↗
-          </span>
-        </div>
-      </div>
+              ) : null
+            }
+          />
+        ) : null}
+      </ul>
     </div>
   );
 }
 
-function SandboxRow({ name, status, tone, fresh = false }: { name: string; status: string; tone: string; fresh?: boolean }) {
+/** Three dots and a name: a window that isn't Pyo's. */
+function WindowBar({ name, dark = false }: { name: string; dark?: boolean }) {
+  const dot = dark ? "bg-white/20" : "bg-foreground/15";
+  return (
+    <div className={`flex h-9 shrink-0 items-center gap-1.5 px-3.5 ${dark ? "border-b border-white/10" : ""}`}>
+      <span className={`size-2.5 rounded-full ${dot}`} />
+      <span className={`size-2.5 rounded-full ${dot}`} />
+      <span className={`size-2.5 rounded-full ${dot}`} />
+      <span className={`ml-2 text-[12px] ${dark ? "font-mono text-white/55" : "font-medium text-muted-foreground"}`}>{name}</span>
+    </div>
+  );
+}
+
+/**
+ * Draft 1. The agent where it runs: a terminal on your own machine, over
+ * the dashboard. It calls Pyo's tools, and the page behind it follows.
+ */
+function AgentTerminal({ s }: { s: State }) {
+  const lines = AGENT.slice(0, s.agent + 1);
+  return (
+    // Clear of the list above it and of the frame's fade below. On the dark
+    // page it's a shade lighter than the page, so it still reads as a window.
+    <div className="absolute bottom-[120px] right-8 w-[430px] overflow-hidden rounded-xl border border-white/10 bg-[#0c0c0d] text-[#e8e8e8] shadow-pop dark:border-white/15 dark:bg-[#1b1b1e]">
+      <WindowBar name="your machine: ~/shop" dark />
+      <ol className="h-[200px] space-y-2 px-4 py-3 font-mono text-[11.5px] leading-[18px]">
+        {lines.map((l, i) =>
+          l.tool ? (
+            <li key={i} className="animate-fade-up">
+              <span className="text-[#8ab4ff]">pyo</span> <span className="text-white/45">›</span> {l.tool}{" "}
+              <span className="text-white/60">{l.text}</span>
+              <span className="flex items-center gap-1.5 pl-3 text-[#5fd38d]">
+                <CheckIcon size={10} weight="bold" /> {l.aside}
+              </span>
+            </li>
+          ) : (
+            <li key={i} className={`animate-fade-up ${i === 0 ? "" : "text-white/80"}`}>
+              {i === 0 ? <span className="text-white/45">you › </span> : <span className="text-white/45">agent › </span>}
+              {l.text}
+            </li>
+          ),
+        )}
+      </ol>
+    </div>
+  );
+}
+
+/**
+ * Draft 2. Two windows: the agent in your editor on the left, Pyo on the
+ * right, and MCP between them. The editor's window opens when the tab does.
+ */
+function SideBySide({ s, pressed }: { s: State; pressed: string | null }) {
+  const on = s.page === "agent";
+  const lines = AGENT.slice(0, s.agent + 1);
+  // A tool is being called: the line between the windows carries it.
+  const calling = on && s.agent >= 1 && s.agent <= 3;
+  return (
+    <div className="flex size-full" style={FADE}>
+      <div
+        className={`flex shrink-0 overflow-hidden transition-[width,opacity] duration-500 ease-out ${on ? "w-[348px] opacity-100" : "w-0 opacity-0"}`}
+      >
+        <div className="flex h-full w-[300px] shrink-0 flex-col rounded-t-2xl border-x border-t border-frame-border bg-muted text-[13px]">
+          <WindowBar name="Your editor" />
+          <div className="min-h-0 flex-1 rounded-t-xl border-t border-frame-border bg-canvas p-4">
+            <p className="flex items-center gap-2 font-medium">
+              <RobotIcon size={15} className="text-[var(--series-3)]" /> AI agent
+              <span className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-accent px-1.5 py-0.5 text-[11.5px] font-normal text-muted-foreground">
+                <span className="size-1.5 rounded-full bg-success" /> pyo
+              </span>
+            </p>
+            <ol className="mt-4 space-y-3">
+              {lines.map((l, i) =>
+                l.tool ? (
+                  <li key={i} className="animate-fade-up rounded-lg border border-frame-border bg-muted px-3 py-2 font-mono text-[11.5px]">
+                    <span className="text-primary">{l.tool}</span> {l.text}
+                    <span className="mt-0.5 flex items-center gap-1.5 font-sans text-[12px] text-success">
+                      <CheckIcon size={11} weight="bold" /> {l.aside}
+                    </span>
+                  </li>
+                ) : (
+                  <li
+                    key={i}
+                    className={`animate-fade-up rounded-lg px-3 py-2 ${i === 0 ? "ml-6 bg-primary text-primary-foreground" : "bg-accent"}`}
+                  >
+                    {l.text}
+                  </li>
+                ),
+              )}
+            </ol>
+          </div>
+        </div>
+        {/* MCP, between the two. */}
+        <div className="relative w-[48px] shrink-0">
+          <svg className="absolute left-0 top-[200px]" width={48} height={8} aria-hidden>
+            <path d="M0 4 H48" fill="none" strokeWidth={1.5} style={{ stroke: "hsl(var(--primary) / 0.55)" }} />
+            {calling ? (
+              <circle r={3.5} cy={4} style={{ fill: "hsl(var(--primary))" }}>
+                <animate attributeName="cx" from="0" to="48" dur="0.7s" repeatCount="indefinite" />
+              </circle>
+            ) : null}
+          </svg>
+          <span className="absolute left-1/2 top-[176px] -translate-x-1/2 rounded-md bg-accent px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground">
+            MCP
+          </span>
+        </div>
+      </div>
+      <Dashboard s={s} pressed={pressed} agent="none" beside />
+    </div>
+  );
+}
+
+function SandboxRow({
+  name,
+  status,
+  tone,
+  fresh = false,
+  compact = false,
+  port,
+}: {
+  name: string;
+  status: string;
+  tone: string;
+  fresh?: boolean;
+  compact?: boolean;
+  port?: ReactNode;
+}) {
   return (
     <li className={`flex h-11 items-center gap-3 px-3.5 ${fresh ? "animate-fade-up bg-primary/[0.05]" : ""}`}>
       <CubeIcon size={15} className="text-[var(--series-3)]" />
-      <span className="w-20 font-medium">{name}</span>
-      <span className="flex-1 font-mono text-[12px] text-muted-foreground">base</span>
-      <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
+      <span className={`shrink-0 font-medium ${compact ? "w-12" : "w-20"}`}>{name}</span>
+      <span className="min-w-0 flex-1 font-mono text-[12px] text-muted-foreground">{compact ? "" : "base"}</span>
+      {port}
+      <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[12px] text-muted-foreground">
         <span className={`size-1.5 rounded-full ${tone}`} />
         {status}
       </span>
