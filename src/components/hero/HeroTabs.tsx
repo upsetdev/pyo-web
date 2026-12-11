@@ -628,9 +628,8 @@ function Deploying({ s, pressed }: { s: State; pressed: string | null }) {
             ) : null}
             <StepDot done={step.done} now={step.now} />
             <div className="min-w-0 flex-1">
-              <p className="leading-5 text-muted-foreground">
-                Step {i + 1} of 3 ·{" "}
-                <span className={step.done || step.now ? "text-foreground" : ""}>{step.label}</span>
+              <p className={`leading-5 ${step.done || step.now ? "text-foreground" : "text-muted-foreground"}`}>
+                {step.label}
               </p>
               {step.body}
             </div>
