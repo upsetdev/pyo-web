@@ -94,11 +94,21 @@ test("a page with no Markdown, and a POST, get what a browser gets", async () =>
   expect(assets.asked).toEqual(["/docs/cli/ci"]);
 });
 
-test("the Worker runs for the home page and the docs only, never for a script", async () => {
+test("the Worker runs for the home page, /about and the docs, never for a script", async () => {
   const config = JSON.parse(readFileSync(join(import.meta.dir, "../wrangler.jsonc"), "utf8"));
   expect(config.main).toBe("./worker/index.ts");
   // The runtime refuses a Worker whose file exports anything but handlers.
   expect(Object.keys(await import("./index"))).toEqual(["default"]);
   expect(config.assets.binding).toBe("ASSETS");
-  expect(config.assets.run_worker_first).toEqual(["/", "/docs", "/docs/*"]);
+  expect(config.assets.run_worker_first).toEqual(["/", "/about", "/about/", "/docs", "/docs/*"]);
+});
+
+test("/about follows the page to upset.dev, without asking the assets", async () => {
+  const assets = site(pages);
+  for (const path of ["/about", "/about/"]) {
+    const res = await worker.fetch(get(path), { ASSETS: assets });
+    expect(res.status).toBe(301);
+    expect(res.headers.get("Location")).toBe("https://upset.dev/about");
+  }
+  expect(assets.asked).toEqual([]);
 });
